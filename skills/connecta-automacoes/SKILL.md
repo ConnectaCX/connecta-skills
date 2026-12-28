@@ -109,13 +109,14 @@ O formato completo (saídas, variáveis, condições, menus de cada canal) está
 ### 4. Conferir
 
 1. **`problems` vazio.** A resposta de cada escrita traz os problemas, com o passo e o campo. Corrija o passo com `automation_builder_update_step`, usando a `revision` nova.
-2. **Ande por cada caminho como se fosse o contato.** Se você não souber responder a uma destas perguntas, falta uma ligação:
+2. **Leia os `warnings`.** A mudança foi gravada, mas algo nela não faz o que parece, como um passo que nenhum caminho alcança. Eles não impedem a publicação, e quase sempre apontam um engano: veja [erros-e-limites.md](references/erros-e-limites.md#avisos).
+3. **Ande por cada caminho como se fosse o contato.** Se você não souber responder a uma destas perguntas, falta uma ligação:
    - Ele não responde: o que acontece, e quando?
    - Ele escreve outra coisa em vez de tocar no botão?
    - Um passo falha: com quem ele fica, e quem da equipe fica sabendo?
    - Ele escreve fora do horário, ou volta amanhã?
    - Ele já está em atendimento com alguém: a automação se mete na conversa, ou a tira de quem atende? Buscar conversas responde isso antes ([passos.md](references/passos.md#buscas)).
-3. **Conte à pessoa** o que ficou pronto e o que depende dela na tela.
+4. **Conte à pessoa** o que ficou pronto e o que depende dela na tela.
 
 ### 5. Testar
 
@@ -176,7 +177,7 @@ Três ações pedem confirmação:
 1. `automation_executions_list` com `status: "failed"` traz o erro e o passo que falhou (`failedStep`).
 2. `automation_executions_log` mostra o caminho percorrido até ali.
 3. Ache a causa em [erros-e-limites.md](references/erros-e-limites.md), corrija o rascunho, confira e publique com o ok da pessoa.
-4. `automations_retry_execution` roda de novo **de verdade**, desde o começo: o que já tinha sido enviado vai outra vez. Olhe o log e confirme antes.
+4. `automations_retry_execution` roda de novo uma execução `failed`, `timeout` ou `stopped`, **de verdade**, desde o começo e com a versão publicada de agora: o que já tinha sido enviado vai outra vez. Olhe o log e confirme antes.
 
 Se a queixa for "não disparou", "respondeu em dobro" ou "ficou presa", comece pela tabela de sintomas em [erros-e-limites.md](references/erros-e-limites.md).
 

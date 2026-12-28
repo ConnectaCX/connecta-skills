@@ -81,6 +81,7 @@ Se você não mandar `groups`, o construtor junta os passos em grupos sozinho: p
 - `{{data...}}` muda a cada passo que devolve algo. Se vai usar o valor mais adiante, guarde antes numa variável, com Definir variável.
 - Em `variableId`, `"interesse"` ou `"{{interesse}}"` não funcionam: use `{ "$var": "interesse" }`. Os campos que terminam só em `Variable` são outra coisa: veja [Ids](#ids).
 - Nome de variável curto e claro, sem espaço nem acento: `data_visita`, e não `Data da visita`.
+- **Num código, a variável vai sem aspas:** `"Olá, " + {{nome}}`. Entre aspas, chega o id interno dela, e não o valor. Para gravar o resultado, `setVariable("nome", valor)`, com o nome sem as chaves.
 
 ## Ids
 

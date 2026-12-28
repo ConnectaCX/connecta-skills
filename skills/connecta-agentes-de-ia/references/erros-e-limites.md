@@ -17,10 +17,11 @@ Os erros de qualquer ferramenta (permissão, limite por minuto, tempo esgotado) 
 
 ## Pendências que impedem publicar
 
-`ai_agents_check` devolve cada uma com um `code`. As de nível `critical`:
+`ai_agents_check` devolve em `issues`, cada uma com um `code`:
 
 | `code` | O que falta | Onde resolver |
 | --- | --- | --- |
+| `name_required` | O nome do agente | `name` |
 | `block_required`, `markdown_empty` | O texto de um bloco obrigatório, ou o texto único vazio | `instructions` |
 | `instructions_too_long` | Passou de 50.000 caracteres | Leve informação para a base |
 | `connections_required` | O atendimento direto está ligado sem conexão | `channels.direct.connectionIds` |
@@ -32,8 +33,10 @@ Os erros de qualquer ferramenta (permissão, limite por minuto, tempo esgotado) 
 | `balance_queue_required` | A fila para quando os créditos acabam | `behaviors.outOfBalance` |
 | `finish_wrapups_missing`, `wrapup_unavailable` | Ele encerra sem ter uma qualificação ativa, ou com uma que foi excluída | `wrapups`, dentro de `behaviors.finish`, que vai inteiro |
 | `mention_wrapup_finish_off` | O texto cita uma qualificação, e ele não pode encerrar | Tire a citação, ou deixe ele encerrar |
-| `inactivity_wrapup_missing` | Encerrar por inatividade sem a qualificação | `behaviors.inactivity` |
+| `inactivity_wrapup_missing`, `inactivity_wrapup_unavailable` | Encerrar por inatividade sem a qualificação, ou com uma que foi excluída | `behaviors.inactivity` |
 | `followup_message_required`, `followup_template_required` | Um follow-up sem texto, ou sem o modelo aprovado depois de 24 horas | `behaviors.followUps` |
+| `followup_template_missing`, `followup_template_values` | O modelo do follow-up deixou de existir ou de estar aprovado, ou falta o valor de uma variável dele | `behaviors.followUps` |
+| `voice_cases_required`, `voice_required` | Responder em áudio está ligado sem dizer em quais casos, ou sem a voz | `service.voice`. A voz se escolhe na tela |
 | `knowledge_missing`, `tool_missing` | A base ou a ferramenta ligada não existe mais | Tire da lista |
 | `knowledge_removed` | O agente está no ar e ficaria com menos bases | Troque por outra, ou pause o agente antes de tirar, com o ok da pessoa |
 | `tool_config_required`, `tool_config_invalid` | A ferramenta pede uma configuração, como o painel, ou a que está lá foi excluída | `tools.<chave>.config` |
@@ -52,7 +55,7 @@ Os erros de qualquer ferramenta (permissão, limite por minuto, tempo esgotado) 
 
 ## Avisos que valem corrigir
 
-Não impedem a publicação, mas quase todos viram uma resposta ruim:
+Vêm à parte, em `warnings`. Não impedem a publicação, mas quase todos viram uma resposta ruim:
 
 | `code` | O que quer dizer |
 | --- | --- |
@@ -60,6 +63,8 @@ Não impedem a publicação, mas quase todos viram uma resposta ruim:
 | `transfer_queue_when_missing`, `wrapup_when_missing`, `booking_when_missing` | Há mais de uma opção sem dizer quando usar cada uma |
 | `instructions_queue_not_listed` | O texto cita uma fila que não está na lista |
 | `mention_missing` e os `mention_..._off` | Uma citação aponta para algo que não existe mais ou está desligado |
+| `mention_type_unknown` | A citação usa um tipo que não existe, e o agente a lê como texto comum. Os tipos estão em [instrucoes.md](instrucoes.md#citações) |
+| `mention_image_missing`, `mention_image_unlinked`, `mention_image_failed` | A mídia citada saiu do repositório, é de um repositório que não está ligado no agente, ou não passou na conferência. O agente não a envia |
 | `actions_not_mentioned` | Uma automação, uma chamada de API ou um agente ligado que o texto não cita. O nome por extenso não conta: use a citação, como em [instrucoes.md](instrucoes.md#citações) |
 | `tool_auth_missing` | A API está sem a chave: as chamadas voltam com erro 401. A pessoa informa na tela |
 | `mapping_tool_off` | Há campo para preencher, e a ferramenta que grava está desligada |
@@ -92,7 +97,7 @@ Não impedem a publicação, mas quase todos viram uma resposta ruim:
 
 | Código | O que fazer |
 | --- | --- |
-| `ERR_AI_AGENT_HAS_ISSUES` | Há pendência crítica. Veja a primeira tabela |
+| `ERR_AI_AGENT_HAS_ISSUES` | Há pendência que impede publicar. Veja a primeira tabela |
 | `ERR_AI_AGENT_RESUME_HAS_ISSUES` | A versão que estava no ar ficou com pendência enquanto ele estava pausado, como uma fila excluída. Corrija no rascunho e publique |
 | `ERR_AI_CHANNEL_CONFLICT` | Outro agente assumiu a conexão enquanto este estava pausado. Pergunte qual dos dois deve atender |
 | `ERR_AI_AGENT_HAS_LIVE_SESSIONS` | Há conversas em andamento. Diga quantas (`error.details.liveSessions`) e só mande `handOverLiveSessions: true` com o ok |
@@ -174,6 +179,9 @@ O que o Connecta DESK aceita por empresa. Passou, a resposta é `ERR_AI_RATE_LIM
 | O quê | Por minuto | Por dia |
 | --- | --- | --- |
 | Criar agentes | 10 | 50 |
+| Editar agentes | 30 | |
+| Conferir pendências | 10 | |
+| Descartar o rascunho e restaurar uma versão | 10 | |
 | Publicar, pausar e retomar | 10 | 60 |
 | Excluir agentes | 10 | 50 |
 | Criar bases e adicionar fontes | 10 | 200 |

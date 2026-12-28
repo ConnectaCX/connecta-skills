@@ -100,12 +100,13 @@ As ferramentas que criam ou enviam aceitam `idempotency_key`. Com a mesma chave 
 
 - Use uma chave que descreva a operação, como `pedido-88213-confirmacao`, e a mesma em toda nova tentativa. Uma chave aleatória por tentativa não protege nada.
 - Depois de um tempo esgotado (`ERR_MCP_TIMEOUT`), a operação pode ter terminado. Confira antes de repetir.
-- O envio de arquivo não tem essa proteção: confira na conversa, com `messages_list`, antes de reenviar.
+- Enviou sem a chave e não sabe se foi? Confira na conversa, com `messages_list`, antes de reenviar.
 
 ## Listas, totais e períodos
 
-- As listas vêm em páginas (`page` e `perPage`, até 100). Enquanto `meta.hasMore` for verdadeiro, há mais. Não diga "são 20" quando 20 é o tamanho da página.
-- Resposta com `truncated: true` veio cortada: diminua o `perPage` ou peça a página de `meta.nextPage`.
+- As listas vêm em páginas, quase sempre de até 100 (`perPage`). Enquanto `meta.hasMore` for verdadeiro, há mais. Não diga "são 20" quando 20 é o tamanho da página.
+- **Para seguir**, nas ferramentas que aceitam `cursor` (as de conversas, contatos, cards e agendamentos, por exemplo), passe nele o `meta.nextCursor`, com os mesmos filtros, até ele vir `null`. Nas outras, peça a `page` seguinte.
+- **Lista com `truncated: true` foi cortada pelo tamanho**, e a página seguinte não traz os itens que faltaram. Faça o que a `truncatedNote` diz: leia de novo do mesmo ponto, com menos itens por vez.
 - Prefira filtrar a ler tudo. Para números de um período, use o dashboard e os relatórios, e não a contagem de conversas uma a uma.
 - As datas valem no fuso da empresa, no formato `AAAA-MM-DD`. Diga na resposta o período que usou: "de 1 a 7 de dezembro".
 
@@ -152,7 +153,7 @@ Se a falha persistir, conte à pessoa o que tentou, o código do erro e o que el
 **"Encerra o que está parado no Suporte há mais de uma semana"**
 
 1. `queues_list` e `wrapups_list` trazem os ids da fila e da qualificação.
-2. `tickets_list` com `queueId`, `status: "open,pending"`, `dateField: "updated"` e `to`, até `meta.hasMore` ser falso. O dia de `to` entra inteiro: para "mais de uma semana", use a data de 8 dias atrás.
+2. `tickets_list` com `queueId`, `status: "open,pending"`, `dateField: "updated"` e `to`, seguindo o `meta.nextCursor` até o fim. O dia de `to` entra inteiro: para "mais de uma semana", use a data de 8 dias atrás.
 3. Separe as que esperam resposta da empresa e mostre: "São 23 conversas sem movimento há mais de uma semana. Em 19, a última mensagem foi nossa. Em 4, o cliente escreveu por último e ninguém respondeu: Ana, Caio, Davi e Rui. Encerro as 19 como Sem retorno e deixo as 4 para a equipe responder? Se essa qualificação dispara a pesquisa de satisfação, os 19 recebem a pergunta."
 4. Com o sim, `tickets_close` em cada uma, com o `wrapupTypeId` e uma `idempotency_key` própria.
 5. Resposta: quantas encerrou, quais falharam e quais continuam abertas.

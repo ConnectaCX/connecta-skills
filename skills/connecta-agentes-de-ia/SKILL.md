@@ -110,7 +110,7 @@ Leia [instrucoes.md](references/instrucoes.md) antes de escrever.
 
 O MCP não mostra o texto das fontes. Para conferir um fato, peça à pessoa que abra a fonte na tela.
 
-**As mídias que o agente envia** (imagem, PDF, vídeo e áudio) ficam nos repositórios de mídia. Se a lista de ferramentas tiver `ai_media_repositories_create` e `ai_media_items_upload`, dá para montar pelo MCP: crie o repositório, mande cada arquivo por um link HTTPS público com uma chave (confirme antes: ocupa o armazenamento do plano), acompanhe em `ai_media_items_list` até `ready` e ligue em `knowledge.imageRepositoryIds`, que também troca inteira. O agente só envia com a ferramenta `conversation.image.send` ligada e a mídia citada nas instruções, o que se faz na tela. Sem essas ferramentas, o repositório se monta na tela.
+**As mídias que o agente envia** (imagem, PDF, vídeo e áudio) ficam nos repositórios de mídia. Se a lista de ferramentas tiver `ai_media_repositories_create` e `ai_media_items_upload`, dá para montar pelo MCP: crie o repositório, mande cada arquivo por um link HTTPS público com uma chave (confirme antes: ocupa o armazenamento do plano), acompanhe em `ai_media_items_list` até `ready` e ligue em `knowledge.imageRepositoryIds`, que também troca inteira. O agente só envia com a ferramenta `conversation.image.send` ligada e a mídia citada nas instruções, como em `@[camiseta-azul](image:31)`: veja [instrucoes.md](references/instrucoes.md#citações). Sem essas ferramentas, o repositório se monta na tela.
 
 Com `ai_media_items_remove` e `ai_media_repositories_delete` na lista, dá também para tirar uma mídia e excluir um repositório. Nenhum dos dois tem volta: confirme com a pessoa, dizendo a chave ou o nome, e avise que os agentes que usam o repositório (`usedBy`, em `ai_media_repositories_get`) deixam de enviar essas mídias.
 
@@ -139,7 +139,7 @@ Ligue **só o que o roteiro usa**: cada ferramenta a mais é uma chance de o age
 
 ### 7. Conferir e testar
 
-1. `ai_agents_check` traz o que falta. O que é `critical` impede a publicação; `warning` é um aviso, e quase sempre vale corrigir.
+1. `ai_agents_check` traz o que falta. Em `issues` vem o que impede a publicação; em `warnings`, os avisos, que quase sempre vale corrigir. Leia os dois.
 2. `ai_agents_test` manda uma mensagem como se fosse o contato, e `ai_agents_test_get` traz a resposta em alguns segundos. Não fala com nenhum cliente, mas **gasta créditos**: combine com a pessoa quantas mensagens vai mandar.
 3. Teste de propósito o que costuma dar errado: a pergunta que não está na base, o pedido de desconto, "quero falar com uma pessoa", a mensagem irritada, o assunto de outra área.
 
@@ -170,7 +170,7 @@ Os itens a conferir estão em [checklist-publicacao.md](references/checklist-pub
 2. Mude o mínimo com `ai_agents_update` e a `baseRevision` lida. **Listas trocam inteiras:** para acrescentar uma fila, mande as que já estavam mais a nova.
 3. `ERR_AI_DRAFT_CONFLICT`: alguém mexeu no meio. Leia de novo e refaça só a sua mudança.
 4. O nome e a descrição valem na hora, sem publicar. O resto só vale depois de publicar.
-5. Um trecho como `@[Vendas](queue:5)` nas instruções é uma citação feita na tela. Deixe como está.
+5. Um trecho como `@[Vendas](queue:5)` nas instruções é uma citação. Deixe como está: veja [instrucoes.md](references/instrucoes.md#citações).
 
 Desfazer: `ai_agents_discard_draft` volta o rascunho para a versão no ar, e `ai_agents_restore_version` traz uma versão antiga para o rascunho (depois é preciso publicar).
 
