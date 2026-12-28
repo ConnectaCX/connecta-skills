@@ -1,0 +1,51 @@
+{
+  "name": "Lead do site",
+  "trigger": { "type": "webhook-incoming", "options": { "webhookIdempotencyFields": ["id"] } },
+  "start": "lead_contato",
+  "groups": [
+    { "id": "g_contato", "title": "Lead: cadastrar o contato", "position": { "x": 420, "y": 0 } },
+    { "id": "g_card", "title": "CRM: criar o card", "position": { "x": 840, "y": 0 } }
+  ],
+  "steps": [
+    {
+      "id": "lead_contato",
+      "group": "g_contato",
+      "type": "Connecta DESK Create Contact",
+      "options": {
+        "name": "{{object.nome}}",
+        "phone": "{{object.telefone}}",
+        "phoneCountryCode": "55",
+        "email": "{{object.email}}",
+        "origin": "Site"
+      },
+      "next": "lead_contexto"
+    },
+    {
+      "id": "lead_contexto",
+      "group": "g_contato",
+      "type": "Context",
+      "options": { "contactPhone": "{{data.number}}" },
+      "next": "lead_card"
+    },
+    {
+      "id": "lead_card",
+      "group": "g_card",
+      "type": "Connecta DESK CRM",
+      "options": {
+        "action": "Create Card",
+        "board": { "id": "12" },
+        "step": { "id": "45" },
+        "title": "{{object.nome}}: pedido pelo site",
+        "description": "Mensagem enviada no formulário: {{object.mensagem}}",
+        "origin": "Site"
+      },
+      "next": "lead_tag"
+    },
+    {
+      "id": "lead_tag",
+      "group": "g_card",
+      "type": "Connecta DESK Add Tags",
+      "options": { "tags": [{ "id": "7", "name": "Interesse em compra" }] }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Site: passar para o agente de IA",
+  "trigger": { "type": "started-chat", "options": { "channelIds": ["3"], "startedFromSources": ["receptive"] } },
+  "start": "ia",
+  "groups": [
+    { "id": "g_ia", "title": "Agente de IA: passar a conversa", "position": { "x": 420, "y": 0 } },
+    { "id": "g_falha", "title": "Falha: passar para a equipe", "position": { "x": 840, "y": 0 } }
+  ],
+  "steps": [
+    {
+      "id": "ia",
+      "group": "g_ia",
+      "type": "Connecta DESK AI Transfer",
+      "options": {
+        "agentId": "42",
+        "context": "A conversa começou agora, pelo canal {{object.channel.name}}.",
+        "data": {
+          "mode": "fields",
+          "fields": [{ "id": "f1", "key": "Origem do contato", "value": "{{object.contact.origin}}" }]
+        }
+      },
+      "onError": "falha_nota"
+    },
+    {
+      "id": "falha_nota",
+      "group": "g_falha",
+      "type": "Connecta DESK Annotation",
+      "options": { "text": "O agente de IA não assumiu ({{error.code}}): {{error.message}}" },
+      "next": "falha_fila",
+      "onError": "falha_fila"
+    },
+    {
+      "id": "falha_fila",
+      "group": "g_falha",
+      "type": "Connecta DESK",
+      "options": { "queueId": "4", "chatStatus": "pending" }
+    }
+  ]
+}

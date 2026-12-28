@@ -1,0 +1,157 @@
+{
+  "name": "Boas-vindas e triagem",
+  "trigger": { "type": "started-chat", "options": { "channelIds": ["3"], "startedFromSources": ["receptive"] } },
+  "start": "menu",
+  "groups": [
+    { "id": "g_entrada", "title": "Entrada: boas-vindas e menu", "position": { "x": 420, "y": 0 } },
+    { "id": "g_interesse", "title": "Vendas: perguntar o interesse", "position": { "x": 840, "y": 0 } },
+    { "id": "g_vendas", "title": "Vendas: criar o card e transferir", "position": { "x": 1260, "y": 0 } },
+    { "id": "g_suporte", "title": "Suporte: marcar e transferir", "position": { "x": 840, "y": 690 } },
+    { "id": "g_geral", "title": "Outro assunto: transferir", "position": { "x": 840, "y": 1250 } },
+    { "id": "g_falha", "title": "Falha: anotar e passar para a equipe", "position": { "x": 840, "y": -430 } },
+    { "id": "g_silencio", "title": "Sem resposta: encerrar", "position": { "x": 420, "y": -430 } }
+  ],
+  "steps": [
+    {
+      "id": "menu",
+      "group": "g_entrada",
+      "type": "Connecta DESK Interactive Message",
+      "options": {
+        "interactive": {
+          "type": "button",
+          "body": { "text": "Olá, {{object.contact.name}}! Sobre o que você quer falar?" },
+          "action": {
+            "buttons": [
+              { "type": "reply", "reply": { "id": "comprar", "title": "Comprar" } },
+              { "type": "reply", "reply": { "id": "suporte", "title": "Suporte" } },
+              { "type": "reply", "reply": { "id": "outro", "title": "Outro assunto" } }
+            ]
+          }
+        },
+        "timeout": 60,
+        "maxAttempts": 2,
+        "retryMessageContent": "Toque em uma das opções, por favor."
+      },
+      "outputs": [
+        { "id": "comprar", "title": "Comprar", "kind": "button", "next": "vendas_pergunta" },
+        { "id": "suporte", "title": "Suporte", "kind": "button", "next": "suporte_tag" },
+        { "id": "outro", "title": "Outro assunto", "kind": "button", "next": "geral_aviso" }
+      ],
+      "onTimeout": "silencio_fim",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "vendas_pergunta",
+      "group": "g_interesse",
+      "type": "text",
+      "options": { "text": "Boa! Qual produto ou serviço você procura?" },
+      "next": "vendas_resposta",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "vendas_resposta",
+      "group": "g_interesse",
+      "type": "text input",
+      "options": { "variableId": { "$var": "interesse" }, "timeout": 60 },
+      "next": "vendas_card",
+      "onTimeout": "silencio_fim",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "vendas_card",
+      "group": "g_vendas",
+      "type": "Connecta DESK CRM",
+      "options": {
+        "action": "Create Card",
+        "board": { "id": "12" },
+        "step": { "id": "45" },
+        "title": "{{object.contact.name}}: {{interesse}}",
+        "description": "Interesse informado na conversa: {{interesse}}"
+      },
+      "next": "vendas_tag",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "vendas_tag",
+      "group": "g_vendas",
+      "type": "Connecta DESK Add Tags",
+      "options": { "tags": [{ "id": "7", "name": "Interesse em compra" }] },
+      "next": "vendas_aviso",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "vendas_aviso",
+      "group": "g_vendas",
+      "type": "text",
+      "options": { "text": "Obrigado! Vou passar você para o time de vendas." },
+      "next": "vendas_fila",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "vendas_fila",
+      "group": "g_vendas",
+      "type": "Connecta DESK",
+      "options": { "queueId": "5", "chatStatus": "pending" },
+      "onError": "falha_nota"
+    },
+    {
+      "id": "suporte_tag",
+      "group": "g_suporte",
+      "type": "Connecta DESK Add Tags",
+      "options": { "tags": [{ "id": "8", "name": "Suporte" }] },
+      "next": "suporte_aviso",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "suporte_aviso",
+      "group": "g_suporte",
+      "type": "text",
+      "options": { "text": "Certo! O time de suporte já vai falar com você." },
+      "next": "suporte_fila",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "suporte_fila",
+      "group": "g_suporte",
+      "type": "Connecta DESK",
+      "options": { "queueId": "6", "chatStatus": "pending" },
+      "onError": "falha_nota"
+    },
+    {
+      "id": "geral_aviso",
+      "group": "g_geral",
+      "type": "text",
+      "options": { "text": "Tudo bem! Alguém da equipe já vai falar com você." },
+      "next": "geral_fila",
+      "onError": "falha_nota"
+    },
+    {
+      "id": "geral_fila",
+      "group": "g_geral",
+      "type": "Connecta DESK",
+      "options": { "queueId": "4", "chatStatus": "pending" },
+      "onError": "falha_nota"
+    },
+    {
+      "id": "falha_nota",
+      "group": "g_falha",
+      "type": "Connecta DESK Annotation",
+      "options": { "text": "A automação parou ({{error.code}}): {{error.message}}" },
+      "next": "falha_fila",
+      "onError": "falha_fila"
+    },
+    {
+      "id": "falha_fila",
+      "group": "g_falha",
+      "type": "Connecta DESK",
+      "options": { "queueId": "4", "chatStatus": "pending" }
+    },
+    {
+      "id": "silencio_fim",
+      "group": "g_silencio",
+      "type": "Connecta DESK Wrapup",
+      "options": { "wrapupTypeId": "9" },
+      "onError": "falha_nota"
+    }
+  ]
+}

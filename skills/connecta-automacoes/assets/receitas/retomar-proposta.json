@@ -1,0 +1,48 @@
+{
+  "name": "Retomar proposta parada",
+  "trigger": { "type": "card-moved", "options": { "crmBoardId": "12", "crmBoardListId": "47" } },
+  "start": "contexto",
+  "groups": [
+    { "id": "g_espera", "title": "Espera: dois dias na etapa", "position": { "x": 420, "y": 0 } },
+    { "id": "g_retomar", "title": "Retomar: marcar o contato", "position": { "x": 840, "y": 0 } }
+  ],
+  "steps": [
+    {
+      "id": "contexto",
+      "group": "g_espera",
+      "type": "Context",
+      "options": { "contactId": "{{object.contacts[0].id}}" },
+      "next": "espera"
+    },
+    {
+      "id": "espera",
+      "group": "g_espera",
+      "type": "Wait",
+      "options": { "waitMode": "days", "days": "2" },
+      "next": "ainda_parado"
+    },
+    {
+      "id": "ainda_parado",
+      "group": "g_espera",
+      "type": "Condition",
+      "outputs": [
+        {
+          "id": "parado",
+          "content": {
+            "logicalOperator": "AND",
+            "comparisons": [
+              { "id": "c1", "type": "crm", "crmMode": "board_step", "crmBoardId": "12", "crmListId": "47" }
+            ]
+          },
+          "next": "retomar_tag"
+        }
+      ]
+    },
+    {
+      "id": "retomar_tag",
+      "group": "g_retomar",
+      "type": "Connecta DESK Add Tags",
+      "options": { "tags": [{ "id": "11", "name": "Retomar proposta" }] }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Fora do horário",
+  "trigger": { "type": "started-chat", "options": { "channelIds": ["3"], "startedFromSources": ["receptive"] } },
+  "start": "horario",
+  "groups": [
+    { "id": "g_horario", "title": "Entrada: conferir o horário", "position": { "x": 420, "y": 0 } },
+    { "id": "g_aberto", "title": "Aberto: transferir", "position": { "x": 840, "y": 0 } },
+    { "id": "g_fechado", "title": "Fechado: avisar e deixar na fila", "position": { "x": 840, "y": 300 } }
+  ],
+  "steps": [
+    {
+      "id": "horario",
+      "group": "g_horario",
+      "type": "Condition",
+      "outputs": [
+        {
+          "id": "aberto",
+          "content": {
+            "logicalOperator": "OR",
+            "comparisons": [
+              { "id": "c1", "type": "time_interval", "timeIntervalMode": "template", "scheduleTemplateId": "2" }
+            ]
+          },
+          "next": "aberto_fila"
+        }
+      ],
+      "else": "fechado_aviso"
+    },
+    {
+      "id": "aberto_fila",
+      "group": "g_aberto",
+      "type": "Connecta DESK",
+      "options": { "queueId": "4", "chatStatus": "pending" }
+    },
+    {
+      "id": "fechado_aviso",
+      "group": "g_fechado",
+      "type": "text",
+      "options": {
+        "text": "Olá, {{object.contact.name}}! Nosso atendimento está fechado agora. Você pode deixar a sua mensagem aqui: respondemos assim que abrirmos."
+      },
+      "next": "fechado_fila",
+      "onError": "fechado_fila"
+    },
+    {
+      "id": "fechado_fila",
+      "group": "g_fechado",
+      "type": "Connecta DESK",
+      "options": { "queueId": "4", "chatStatus": "pending" }
+    }
+  ]
+}

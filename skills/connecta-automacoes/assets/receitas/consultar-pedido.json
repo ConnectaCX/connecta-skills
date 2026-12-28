@@ -1,0 +1,97 @@
+{
+  "name": "Consultar pedido (para o agente)",
+  "trigger": {
+    "type": "ai-agent-call",
+    "options": {
+      "aiDescription": "Consulta a situação e a previsão de entrega de um pedido pelo número. Use quando a pessoa perguntar por um pedido.",
+      "aiInputs": [{ "key": "numero", "label": "Número do pedido (só algarismos)", "type": "text", "required": true }],
+      "aiOutputs": [
+        { "key": "situacao", "label": "Situação do pedido", "type": "text" },
+        { "key": "previsao", "label": "Previsão de entrega", "type": "text" }
+      ],
+      "aiRisk": "read",
+      "aiTimeoutSec": 30
+    }
+  },
+  "start": "guarda_numero",
+  "groups": [
+    { "id": "g_entrada", "title": "Entrada: conferir o número", "position": { "x": 420, "y": 0 } },
+    { "id": "g_consulta", "title": "Consulta: buscar o pedido", "position": { "x": 840, "y": 0 } },
+    { "id": "g_ok", "title": "Resposta: pedido encontrado", "position": { "x": 1260, "y": 0 } },
+    { "id": "g_invalido", "title": "Resposta: número inválido", "position": { "x": 840, "y": 430 } },
+    { "id": "g_erro", "title": "Resposta: não deu para consultar", "position": { "x": 420, "y": -300 } }
+  ],
+  "steps": [
+    {
+      "id": "guarda_numero",
+      "group": "g_entrada",
+      "type": "Set variable",
+      "options": { "variableId": { "$var": "numero" }, "type": "Custom", "expressionToEvaluate": "{{object.inputs.numero}}" },
+      "next": "confere_numero",
+      "onError": "resposta_erro"
+    },
+    {
+      "id": "confere_numero",
+      "group": "g_entrada",
+      "type": "Condition",
+      "outputs": [
+        {
+          "id": "so_algarismos",
+          "content": {
+            "logicalOperator": "AND",
+            "comparisons": [
+              {
+                "id": "c1",
+                "type": "variable",
+                "variableId": { "$var": "numero" },
+                "comparisonOperator": "Matches regex",
+                "value": "^[0-9]{1,20}$"
+              }
+            ]
+          },
+          "next": "consulta"
+        }
+      ],
+      "else": "resposta_invalido"
+    },
+    {
+      "id": "consulta",
+      "group": "g_consulta",
+      "type": "Webhook",
+      "options": {
+        "webhook": { "method": "GET", "url": "https://api.exemplo.com.br/pedidos/{{numero}}" },
+        "timeout": 15,
+        "responseVariableMapping": [
+          { "id": "m1", "variableId": { "$var": "situacao" }, "bodyPath": "data.status" },
+          { "id": "m2", "variableId": { "$var": "previsao" }, "bodyPath": "data.previsao_entrega" }
+        ]
+      },
+      "next": "resposta_ok",
+      "onError": "resposta_erro"
+    },
+    {
+      "id": "resposta_ok",
+      "group": "g_ok",
+      "type": "Connecta DESK Reply To Agent",
+      "options": { "status": "success", "outputs": { "situacao": "{{situacao}}", "previsao": "{{previsao}}" } }
+    },
+    {
+      "id": "resposta_invalido",
+      "group": "g_invalido",
+      "type": "Connecta DESK Reply To Agent",
+      "options": {
+        "status": "error",
+        "message": "O número do pedido só pode ter algarismos. Tire letras, espaços e sinais e consulte de novo, ou confirme o número com a pessoa."
+      }
+    },
+    {
+      "id": "resposta_erro",
+      "group": "g_erro",
+      "type": "Connecta DESK Reply To Agent",
+      "options": {
+        "status": "error",
+        "message": "Não consegui consultar o pedido {{object.inputs.numero}}. Confirme o número com a pessoa ou passe para a equipe."
+      }
+    }
+  ]
+}

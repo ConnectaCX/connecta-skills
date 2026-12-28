@@ -1,0 +1,61 @@
+{
+  "name": "Confirmar entrega",
+  "trigger": {
+    "type": "mcp",
+    "options": {
+      "mcpDescription": "Avisa o contato da entrega e guarda a resposta dele na conversa.",
+      "mcpInputs": [
+        { "key": "pedido", "label": "Número do pedido", "type": "text", "required": true },
+        { "key": "previsao", "label": "Dia e período da entrega", "type": "text", "required": true }
+      ]
+    }
+  },
+  "start": "aviso",
+  "groups": [
+    { "id": "g_aviso", "title": "Mensagem: avisar e ouvir o contato", "position": { "x": 420, "y": 0 } },
+    { "id": "g_resposta", "title": "Resposta: anotar e transferir", "position": { "x": 840, "y": 0 } },
+    { "id": "g_silencio", "title": "Sem resposta: marcar o contato", "position": { "x": 840, "y": 430 } }
+  ],
+  "steps": [
+    {
+      "id": "aviso",
+      "group": "g_aviso",
+      "type": "text",
+      "options": {
+        "text": "Oi! O pedido {{object.inputs.pedido}} está previsto para {{object.inputs.previsao}}. Alguém vai poder receber?"
+      },
+      "next": "resposta"
+    },
+    {
+      "id": "resposta",
+      "group": "g_aviso",
+      "type": "text input",
+      "options": { "variableId": { "$var": "resposta_entrega" }, "timeout": 240 },
+      "next": "nota",
+      "onTimeout": "silencio_tag",
+      "onError": "silencio_tag"
+    },
+    {
+      "id": "nota",
+      "group": "g_resposta",
+      "type": "Connecta DESK Annotation",
+      "options": {
+        "text": "Entrega do pedido {{object.inputs.pedido}}: o contato respondeu \"{{resposta_entrega}}\"."
+      },
+      "next": "fila",
+      "onError": "fila"
+    },
+    {
+      "id": "fila",
+      "group": "g_resposta",
+      "type": "Connecta DESK",
+      "options": { "queueId": "8", "chatStatus": "pending" }
+    },
+    {
+      "id": "silencio_tag",
+      "group": "g_silencio",
+      "type": "Connecta DESK Add Tags",
+      "options": { "tags": [{ "id": "12", "name": "Entrega sem confirmação" }] }
+    }
+  ]
+}

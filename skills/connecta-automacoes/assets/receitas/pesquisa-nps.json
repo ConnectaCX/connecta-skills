@@ -1,0 +1,88 @@
+{
+  "name": "Pesquisa de satisfação",
+  "trigger": { "type": "nps-start", "options": { "wrapupIds": ["9"], "npsTimeoutMinutes": 60 } },
+  "start": "pergunta",
+  "groups": [
+    { "id": "g_pergunta", "title": "Pesquisa: pedir a nota", "position": { "x": 420, "y": 0 } },
+    { "id": "g_nota", "title": "NPS: registrar a nota", "position": { "x": 1260, "y": 0 } },
+    { "id": "g_repetir", "title": "Nota inválida: pedir de novo", "position": { "x": 840, "y": 560 } }
+  ],
+  "steps": [
+    {
+      "id": "pergunta",
+      "group": "g_pergunta",
+      "type": "text",
+      "options": { "text": "De 0 a 10, quanto você recomendaria o nosso atendimento? Responda só com o número." },
+      "next": "resposta"
+    },
+    {
+      "id": "resposta",
+      "group": "g_pergunta",
+      "type": "text input",
+      "options": { "variableId": { "$var": "nota" }, "timeout": 30 },
+      "next": "confere"
+    },
+    {
+      "id": "confere",
+      "group": "g_pergunta",
+      "type": "Condition",
+      "outputs": [
+        {
+          "id": "valida",
+          "content": {
+            "logicalOperator": "AND",
+            "comparisons": [
+              {
+                "id": "c1",
+                "type": "variable",
+                "variableId": { "$var": "nota" },
+                "comparisonOperator": "Matches regex",
+                "value": "^\\s*(10|[0-9])\\s*$"
+              }
+            ]
+          },
+          "next": "registrar"
+        }
+      ],
+      "else": "de_novo"
+    },
+    { "id": "registrar", "group": "g_nota", "type": "Connecta DESK NPS", "options": { "value": "{{nota}}" } },
+    {
+      "id": "de_novo",
+      "group": "g_repetir",
+      "type": "text",
+      "options": { "text": "Não entendi. Pode mandar só um número de 0 a 10?" },
+      "next": "resposta_2"
+    },
+    {
+      "id": "resposta_2",
+      "group": "g_repetir",
+      "type": "text input",
+      "options": { "variableId": { "$var": "nota" }, "timeout": 30 },
+      "next": "confere_2"
+    },
+    {
+      "id": "confere_2",
+      "group": "g_repetir",
+      "type": "Condition",
+      "outputs": [
+        {
+          "id": "valida_2",
+          "content": {
+            "logicalOperator": "AND",
+            "comparisons": [
+              {
+                "id": "c1",
+                "type": "variable",
+                "variableId": { "$var": "nota" },
+                "comparisonOperator": "Matches regex",
+                "value": "^\\s*(10|[0-9])\\s*$"
+              }
+            ]
+          },
+          "next": "registrar"
+        }
+      ]
+    }
+  ]
+}
