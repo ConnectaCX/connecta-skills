@@ -1,0 +1,54 @@
+name: Preparar a release
+
+# Roda depois de cada merge na main. Se a versão dos arquivos ainda não foi publicada, deixa um rascunho em Releases,
+# com um .zip por skill. Quem mantém o repositório ajusta o texto e publica.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Uma de cada vez, para dois merges seguidos não criarem dois rascunhos.
+concurrency:
+  group: release
+
+jobs:
+  rascunho:
+    if: github.repository == 'ConnectaCX/connecta-skills'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Só para criar o rascunho.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # O histórico e as tags dizem o que mudou desde a última versão.
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run package
+      - name: Criar ou atualizar o rascunho
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          versao="v$(node -p 'require("./package.json").version')"
+          rascunho=$(gh release list --limit 100 --json tagName,isDraft --jq ".[] | select(.tagName == \"$versao\") | .isDraft")
+
+          case "$rascunho" in
+            *false*)
+              echo "A $versao já foi publicada. Para preparar outra, troque a versão nos arquivos."
+              ;;
+            *true*)
+              gh release upload "$versao" dist/*.zip --clobber
+              gh release edit "$versao" --target "$GITHUB_SHA"
+              ;;
+            *)
+              anterior=$(git describe --tags --abbrev=0)
+              { printf '## O que mudou\n\n'; git log --no-merges --format='- %s' "$anterior..HEAD"; echo; cat .github/texto-da-release.md; } > "$RUNNER_TEMP/texto.md"
+              gh release create "$versao" dist/*.zip --draft --target "$GITHUB_SHA" --title "$versao" --notes-file "$RUNNER_TEMP/texto.md"
+              ;;
+          esac

@@ -54,6 +54,9 @@ Quem revisa lê com mais atenção o que muda em `scripts/`, `test/` e `.github/
 
 Para quem mantém o repositório:
 
-1. Troque a versão nos três arquivos: `package.json`, `.claude-plugin/plugin.json` e `.claude-plugin/marketplace.json` (neste, em dois lugares). A conferência acusa se não baterem.
-2. Rode `npm run validate`, `npm test` e `npm run package`. O último cria um `.zip` por skill em `dist/`.
-3. Depois do merge na `main`, crie a release no GitHub com a mesma versão e anexe os `.zip`. É deles que dependem as pessoas que usam o Claude no computador e no navegador. Só publique quando todos aparecerem na lista de arquivos: depois de publicada, a release é imutável e não aceita mais nenhum.
+1. Troque a versão nos três arquivos: `package.json`, `.claude-plugin/plugin.json` e `.claude-plugin/marketplace.json` (neste, em dois lugares). A conferência acusa se não baterem. Use um número que ainda não tenha release: o que já foi publicado não pode ser repetido.
+2. Rode `npm run validate` e `npm test`, abra o pull request e faça o merge na `main`.
+3. O GitHub deixa um rascunho em [Releases](https://github.com/ConnectaCX/connecta-skills/releases), com um `.zip` por skill. É desses arquivos que dependem as pessoas que usam o Claude no computador e no navegador.
+4. Abra o rascunho, confira se os `.zip` estão lá, ajuste o texto e publique. Não crie a release à mão: ela sairia sem os `.zip` e, depois de publicada, é imutável e não aceita mais nenhum arquivo.
+
+Para ver os `.zip` antes do merge, rode `npm run package`. Ele cria um por skill em `dist/`.
