@@ -56,4 +56,4 @@ Para quem mantém o repositório:
 
 1. Troque a versão nos três arquivos: `package.json`, `.claude-plugin/plugin.json` e `.claude-plugin/marketplace.json` (neste, em dois lugares). A conferência acusa se não baterem.
 2. Rode `npm run validate`, `npm test` e `npm run package`. O último cria um `.zip` por skill em `dist/`.
-3. Crie a release no GitHub com a mesma versão e anexe os `.zip`. É deles que dependem as pessoas que usam o Claude no computador e no navegador.
+3. Depois do merge na `main`, crie a release no GitHub com a mesma versão e anexe os `.zip`. É deles que dependem as pessoas que usam o Claude no computador e no navegador. Só publique quando todos aparecerem na lista de arquivos: depois de publicada, a release é imutável e não aceita mais nenhum.
