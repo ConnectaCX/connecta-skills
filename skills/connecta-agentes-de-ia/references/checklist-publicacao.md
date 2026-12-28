@@ -6,7 +6,7 @@ Publicar põe o agente para falar com clientes de verdade. Passe por esta lista,
 
 **Pendências**
 
-- [ ] `ai_agents_check` sem nenhuma `critical`, e cada `warning` corrigida ou explicada à pessoa.
+- [ ] `ai_agents_check` com `issues` vazio, e cada item de `warnings` corrigido ou explicado à pessoa.
 
 **Onde ele atende**
 

@@ -68,7 +68,7 @@ Leia a parte do passo que vai usar. Os campos completos vêm de `automation_buil
 { "id": "contexto", "type": "Context", "options": { "contactPhone": "{{data.number}}", "channelId": "3" }, "next": "aviso" }
 ```
 
-Informe o `channelId` se algum passo depois dele fala com o contato. Numa automação que começa por card, use-o também para escolher o contato: veja [gatilhos.md](gatilhos.md#os-dados-que-chegam).
+Informe o `channelId` se algum passo depois dele fala com o contato, transfere, qualifica ou anota na conversa: sem a conexão, esses passos falham com `NO_CHANNEL`. A observação no contato só precisa do contato. Numa automação que começa por card, use-o também para escolher o contato: veja [gatilhos.md](gatilhos.md#os-dados-que-chegam).
 
 Não é preciso haver conversa em andamento. O primeiro passo que escreve, anota ou transfere cria uma na conexão do Contexto, e ela só aparece na fila da equipe quando um passo de transferir a põe lá.
 
@@ -87,6 +87,7 @@ Não é preciso haver conversa em andamento. O primeiro passo que escreve, anota
 - Criar card pede o painel (`board.id`) e a etapa (`step.id`), os dois de `crm_boards_list`. O id do card novo volta em `{{data.id}}`.
 - **Evite card repetido.** Antes de criar, uma Condição `crm` com `crmMode: "board"` diz se o contato já tem card no painel.
 - Editar e Movimentar acham o card pelo id (`"searchBy": "id"` e `"cardId": "{{card_id}}"`) ou pelo painel e a etapa. Prefira o id. O do card que iniciou a automação é `{{object.id}}`; o de um card criado ou achado aqui, guarde numa variável.
+- **Marcar como perdido** pede o motivo: `"lost": true` e `"lossReason": { "id": "4" }`, com o id de `crm_loss_reasons_list`. Sem ele, o passo falha. Se o motivo vier com `justificationRequired`, mande também `lossJustification`, em até 500 caracteres.
 - Um card criado ou movido aqui pode iniciar outra automação do CRM.
 
 ## Buscas
@@ -149,6 +150,8 @@ O tipo é `Webhook`. Ela **chama** um serviço externo; o gatilho Webhook **rece
 
 - Use `https://`. `timeout` aqui é em **segundos**. Um valor baixo (10 a 20) é melhor do que deixar o contato esperando.
 - `bodyPath` começa por `data`, que é o corpo da resposta. Peça à pessoa um exemplo real da resposta antes de mapear.
+- **Nova tentativa:** quando a falha é passageira, GET, PUT e DELETE já tentam até 2 vezes a mais, e POST e PATCH não tentam. Para mudar, use `retry`, ao lado de `timeout`: `"retry": { "attempts": 1, "waitSeconds": 5 }`. São até 3 tentativas a mais, com 1 a 60 segundos entre elas, e `attempts: 0` desliga. Num POST, repetir pode cobrar ou cadastrar duas vezes: só ligue se o serviço aceitar a repetição.
+- O `timeout` vale para cada tentativa. Com um contato esperando, some as tentativas e as esperas antes de escolher.
 - Resposta de erro (4xx, 5xx) segue pelo `onError`. Resposta 200 com "não encontrado" no corpo é sucesso para o passo: confira com uma Condição.
 - Para mandar um corpo próprio: `isCustomBody: true` e `webhook.body`.
 - **Confira o que vai no endereço.** O que o contato digitou, ou o agente mandou, só entra na `url` depois de uma Condição com `Matches regex`, como `^[0-9]{8}$` para um CEP. Sem ela, um texto como `../clientes/1` pode chegar a outra rota do sistema. A receita [consultar-pedido.json](../assets/receitas/consultar-pedido.json) mostra como.

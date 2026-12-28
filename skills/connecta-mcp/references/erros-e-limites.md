@@ -35,6 +35,7 @@ A resposta vem com `isError: true` e o erro com `code`, `message` e, às vezes, 
 | `ERR_API_VALIDATION` | Falta um campo ou um valor não é aceito | Corrija o campo da mensagem |
 | `ERR_API_INVALID_REFERENCE` | Um dos ids enviados não existe nesta empresa | Liste de novo e use o id certo |
 | `ERR_API_NOT_FOUND` | O registro não existe nesta empresa | Confira o id. Pode ter sido excluído |
+| `ERR_API_CURSOR_INVALID` | O `cursor` não é o `meta.nextCursor` da página anterior desta lista | Recomece a leitura sem ele |
 | `ERR_API_CONFLICT`, `ERR_DUPLICATED_CONTACT` | Já existe | Mostre o que existe e pergunte se é para atualizar |
 | `ERR_API_IDEMPOTENCY_KEY_REUSED` | A mesma chave com outros argumentos | Operação nova pede chave nova |
 | `ERR_API_IDEMPOTENCY_IN_PROGRESS` | A primeira ainda está rodando | Espere e consulte o resultado |
@@ -71,9 +72,9 @@ Chegam antes de qualquer ferramenta rodar. Veja [conectar.md](conectar.md).
 | --- | --- |
 | Chamadas | 120 por minuto, por padrão, para cada token e para a empresa inteira, somando as outras integrações |
 | Ações de risco alto | Um limite por hora, por token e por empresa. O erro diz quando volta |
-| Tempo de cada ferramenta | 25 segundos (35 no teste de automação) |
-| Tamanho da resposta | 100 KB na maioria. Lista maior volta com `truncated: true` e `meta.nextPage` |
-| Itens por página | 100 (`perPage`) |
+| Tempo de cada ferramenta | 25 segundos. No teste e na importação de uma automação, 35. No envio de um arquivo ao repositório de mídia, 55 |
+| Tamanho da resposta | 100 KB na maioria. A lista maior volta cortada, com `truncated: true`: leia de novo do mesmo ponto, com menos itens, como diz a `truncatedNote` |
+| Itens por página | Até 100 (`perPage`) na maioria |
 | Arquivo | 16 MB, por URL HTTPS pública |
 | Exportações ao mesmo tempo | 5 por empresa |
 | `idempotency_key` | Até 200 caracteres. Vale por 24 horas |

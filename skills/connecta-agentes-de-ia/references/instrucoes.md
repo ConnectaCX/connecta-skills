@@ -113,15 +113,19 @@ Quando a pessoa já tem um prompt pronto, use o modo de texto único:
 
 Um trecho como `@[Vendas](queue:5)` é uma citação: o agente recebe a referência exata, sem confundir duas filas com nomes parecidos. **Ao editar, deixe as que já existem como estão.**
 
-O formato é `@[Nome](tipo:id)`, com o id que vem do catálogo. Para filas, qualificações e ferramentas da plataforma, o nome por extenso ("transfira para Vendas") também funciona. **As ações da própria empresa pedem a citação:** sem ela, o agente não sabe quando usar cada automação, API ou agente, e `ai_agents_check` avisa com `actions_not_mentioned`.
+O formato é `@[Nome](tipo:id)`. Todos os tipos, com a origem de cada id, vêm em `mentions`, no `ai_agents_catalog` com `part: "paths"`. Para filas, qualificações e ferramentas da plataforma, o nome por extenso ("transfira para Vendas") também funciona. **As ações da própria empresa pedem a citação:** sem ela, o agente não sabe quando usar cada automação, API ou agente, e `ai_agents_check` avisa com `actions_not_mentioned`.
 
 | Tipo | O que cita | Exemplo |
 | --- | --- | --- |
 | `queue` | Uma fila | `@[Vendas](queue:5)` |
 | `wrapup` | Uma qualificação de encerramento | `@[Dúvida resolvida](wrapup:9)` |
-| `stage` | Uma etapa do CRM | `@[Proposta](stage:31)` |
+| `stage`, `board` | Uma etapa ou um painel do CRM | `@[Proposta](stage:31)` |
 | `tag` | Uma etiqueta | `@[VIP](tag:14)` |
+| `field` | Um campo personalizado | `@[Cidade](field:21)` |
+| `product`, `category` | Um produto do catálogo ou uma categoria deles | `@[Sofá de canto](product:88)` |
+| `channel` | Uma conexão | `@[WhatsApp Comercial](channel:3)` |
 | `kb` | Uma base de conhecimento | `@[Trocas](kb:12)` |
+| `image`, `pdf`, `video`, `audio` | Uma mídia de um repositório, com o id de `ai_media_items_list` | `@[camiseta-azul](image:31)` |
 | `booking` | Um agendamento que ele marca | `@[Visita](booking:6)` |
 | `tool` | Uma ferramenta da plataforma, pela chave | `@[Buscar produtos](tool:product.search)` |
 | `api` | Uma chamada da API da conta: o id da API, um hífen e a chave | `@[Consultar pedido](api:3-consultar_pedido)` |
@@ -130,7 +134,9 @@ O formato é `@[Nome](tipo:id)`, com o id que vem do catálogo. Para filas, qual
 
 Citar não liga nada: a ferramenta, a base e a fila também precisam estar ligadas na configuração.
 
-As mídias dos repositórios também são citadas, mas pela tela: digite `@#` nas instruções e escolha em Mídias. A mídia que não está citada não é enviada.
+- **A mídia que não está citada não é enviada.** Diga quando mandar: "Quando a pessoa perguntar pela camiseta azul, envie `@[camiseta-azul](image:31)`". O repositório dela vai em `knowledge.imageRepositoryIds`, e a ferramenta `conversation.image.send` precisa estar ligada.
+- **Use só os tipos da lista.** Um tipo que não existe, como `media`, vira texto comum, e `ai_agents_check` avisa com `mention_type_unknown`.
+- **Citar alguém da equipe** só dá pela tela. Prefira citar a fila.
 
 ## Melhorar instruções que já existem
 

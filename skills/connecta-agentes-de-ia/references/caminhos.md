@@ -163,7 +163,7 @@ O campo do contato pede a ferramenta `contact.update` ligada; o do card, `crm.ca
 | Caminho | O que faz | Recomendado |
 | --- | --- | --- |
 | `service.media` | Lê as fotos (`images`) e os arquivos (`documents`) que o contato manda | Ligado. Cada arquivo soma créditos |
-| `knowledge.imageRepositoryIds` | Os repositórios de mídia que ele pode **enviar**: imagem, PDF, vídeo e áudio. Pede a ferramenta `conversation.image.send` ligada, e só saem as mídias citadas nas instruções, o que se faz na tela | Só os que o roteiro usa |
+| `knowledge.imageRepositoryIds` | Os repositórios de mídia que ele pode **enviar**: imagem, PDF, vídeo e áudio. Pede a ferramenta `conversation.image.send` ligada, e só saem as mídias citadas nas instruções ([instrucoes.md](instrucoes.md#citações)) | Só os que o roteiro usa |
 | `service.voice` | Responder em áudio: `never`, `conditional` ou `always` | `never`. A voz se escolhe e se ouve na tela |
 
 Os áudios que o contato manda são sempre transcritos, e isso gasta créditos.
