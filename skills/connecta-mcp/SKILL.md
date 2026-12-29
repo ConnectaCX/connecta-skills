@@ -110,7 +110,7 @@ As ferramentas que criam ou enviam aceitam `idempotency_key`. Com a mesma chave 
 - **Para seguir**, nas ferramentas que aceitam `cursor` (as de conversas, contatos, cards e agendamentos, por exemplo), passe nele o `meta.nextCursor`, com os mesmos filtros, até ele vir `null`. Nas outras, peça a `page` seguinte.
 - **Lista com `truncated: true` foi cortada pelo tamanho**, e a página seguinte não traz os itens que faltaram. Faça o que a `truncatedNote` diz: leia de novo do mesmo ponto, com menos itens por vez.
 - Prefira filtrar a ler tudo. Para números de um período, use o dashboard e os relatórios, e não a contagem de conversas uma a uma.
-- As datas valem no fuso da empresa, no formato `AAAA-MM-DD`. Diga na resposta o período que usou: "de 1 a 7 de dezembro".
+- As datas valem no fuso da empresa, no formato `AAAA-MM-DD`. O período das listas aceita também a hora, como `2026-12-07T08:00`: use quando a pessoa pedir um horário. Diga na resposta o período que usou: "de 1 a 7 de dezembro".
 
 ## Dados dos clientes
 
