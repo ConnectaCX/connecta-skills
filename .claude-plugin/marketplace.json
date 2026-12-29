@@ -1,13 +1,13 @@
 {
   "name": "connecta",
   "owner": { "name": "Connecta CX" },
-  "metadata": { "description": "Skills oficiais do Connecta DESK.", "version": "1.0.5" },
+  "metadata": { "description": "Skills oficiais do Connecta DESK.", "version": "1.0.6" },
   "plugins": [
     {
       "name": "connecta-skills",
       "source": "./",
       "description": "Boas práticas para operar o Connecta DESK pelo MCP: atendimento, automações e agentes de IA.",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "license": "Apache-2.0"
     }
   ]
