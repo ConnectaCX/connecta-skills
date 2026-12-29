@@ -70,7 +70,7 @@ Os dados do gatilho ficam em `{{object.<caminho>}}`. Cada gatilho traz os seus: 
 | Gatilho | Onde está o contato | Outros dados úteis |
 | --- | --- | --- |
 | Conversa iniciada, finalizada, transferida, inatividade, status, início manual | `{{object.contact.name}}`, `{{object.contact.number}}` | `{{object.channel.name}}`, `{{object.queue.name}}`, `{{object.user.name}}`, `{{object.contact.tags}}` |
-| Mensagem recebida e enviada | `{{object.contact.name}}` | `{{object.body}}` (o texto), `{{object.mediaUrl}}`, `{{object.ticket.status}}` |
+| Mensagem recebida e enviada | `{{object.contact.name}}` | `{{object.body}}` (o texto), `{{object.mediaUrl}}`, `{{object.ticket.status}}`. Só na recebida, `{{object.received_call}}` (veja abaixo) |
 | Tag adicionada e removida | `{{object.contact.name}}` | `{{object.tagsIncluded}}`, `{{object.tagsExcluded}}` |
 | Contato criado e editado | na raiz: `{{object.name}}`, `{{object.number}}`, `{{object.email}}` | `{{object.fieldsChanged}}` |
 | Os do card | o principal: `{{object.contacts[0].name}}`, `{{object.contacts[0].number}}`. Veja abaixo | na raiz, o card: `{{object.id}}`, `{{object.name}}`, `{{object.productsTotal}}`, `{{object.crmBoardList.label}}`, `{{object.assignedToUser.name}}` |
@@ -80,6 +80,8 @@ Os dados do gatilho ficam em `{{object.<caminho>}}`. Cada gatilho traz os seus: 
 | Pela API/MCP | `{{object.context.contactId}}` (só o id) | `{{object.inputs.<entrada>}}` |
 | Chamado por agente de IA | `{{object.context.contactId}}`, quando há | `{{object.inputs.<entrada>}}` |
 | Agendado | não há | |
+
+**Uma ligação também é uma mensagem recebida.** Quando o contato liga para um número conectado no WhatsApp Web Premium, a conversa recebe uma mensagem com o texto "Chamada de voz perdida" ou "Chamada de vídeo perdida", e `{{object.received_call}}` vem `true`. Para responder só às ligações, ou para deixá-las de fora, comece por uma Condição que compara esse campo com `true`. Nas outras mensagens e nas outras conexões ele vem `false`.
 
 **Nos gatilhos do card, comece por um Contexto.** Um card não diz por qual conexão falar e pode ter mais de um contato. Use o principal, que é o primeiro da lista do card, e só troque se a pessoa pedir.
 
