@@ -50,6 +50,15 @@ A resposta vem com `isError: true` e o erro com `code`, `message` e, às vezes, 
 | `ERR_CRM_NOT_ENABLED` | A empresa não tem o CRM no plano | Avise a pessoa |
 | `ERR_CRM_AUTOMATION_NOT_ELIGIBLE` | Uma atividade do CRM não pode iniciar esta automação | Só serve a publicada com o gatilho Iniciado por uma tarefa: `automations_list_flows` com `trigger: "crm-activity"` |
 | `ERR_FLOW_UNAVAILABLE` | O serviço das automações não respondeu | Nada foi gravado. Tente em alguns instantes |
+| `ERR_CRM_BOOKING_SLOT_TAKEN` | O horário não está livre | Consulte `bookings_availability` de novo e ofereça outro |
+| `ERR_CRM_BOOKING_PAST_TIME` | O horário já passou | Consulte os próximos |
+| `ERR_CRM_BOOKING_MISSING_ANSWERS` | Falta o que o tipo pede, e o cadastro do contato não tem | Veja `details.fields`, pergunte e mande em `answers` |
+| `ERR_CRM_BOOKING_LIMIT_REACHED` | O contato já tem 20 agendamentos em aberto | Avise a pessoa. Outro horário também seria recusado |
+| `ERR_CRM_BOOKING_CALENDAR_UNAVAILABLE` | O Google Agenda de quem atende não está em dia | Nada foi marcado. Tente em alguns instantes. Se continuar, quem atende reconecta a conta na tela, em Calendário |
+| `ERR_CRM_ACTIVITY_TYPE_NOT_BOOKABLE` | O tipo não é agendável | Use um que traga `booking` ou, com o ok da pessoa, ligue o agendamento com `activity_types_update` |
+| `ERR_CRM_ACTIVITY_TYPE_BOOKING_INVALID` | Um campo do agendamento está fora do limite, ou a pessoa pedida não atende o tipo | `details.field` diz qual, e a mensagem, o que ele aceita |
+| `ERR_CRM_ACTIVITY_TYPE_ALREADY_EXISTS` | Já existe um tipo com esse nome | Use o que existe, ou pergunte outro nome |
+| `ERR_CRM_ACTIVITY_TYPE_USED_BY_AGENTS` | Agentes de IA marcam o tipo, e ele não deixa de ser agendável | Tire antes o tipo de cada agente (skill connecta-agentes-de-ia), com o ok da pessoa |
 | `ERR_DASHBOARD_MONITOR_NOT_ENABLED` | O Monitoramento não está no plano | Use `tickets_list` |
 | `ERR_MCP_INTERNAL`, `ERR_API_INTERNAL` | Falha inesperada | Tente uma vez mais. Se continuar, a pessoa fala com o suporte |
 
@@ -72,7 +81,7 @@ Chegam antes de qualquer ferramenta rodar. Veja [conectar.md](conectar.md).
 | --- | --- |
 | Chamadas | 120 por minuto, por padrão, para cada token e para a empresa inteira, somando as outras integrações |
 | Ações de risco alto | Um limite por hora, por token e por empresa. O erro diz quando volta |
-| Tempo de cada ferramenta | 25 segundos. No teste e na importação de uma automação, 35. No envio de um arquivo ao repositório de mídia, 55 |
+| Tempo de cada ferramenta | 25 segundos. No teste e na importação de uma automação, 35. No envio de um arquivo ao repositório de mídia e em `bookings_create`, 55 |
 | Tamanho da resposta | 100 KB na maioria. A lista maior volta cortada, com `truncated: true`: leia de novo do mesmo ponto, com menos itens, como diz a `truncatedNote` |
 | Itens por página | Até 100 (`perPage`) na maioria |
 | Arquivo | 16 MB, por URL HTTPS pública |

@@ -131,7 +131,9 @@ Na leitura, o valor volta como `{ "$secret": "set" }`. Mande assim de volta para
 
 ## Agenda
 
-O agente marca só os tipos que estão em `scheduling.bookings`. Os tipos vêm de `activities_types_list` e precisam estar marcados como agendáveis no CRM, onde ficam a duração, o local e quem atende.
+O agente marca só os tipos que estão em `scheduling.bookings`. Os tipos vêm de `activities_types_list`, e só servem os agendáveis: os que trazem `booking`, com a duração, o local e quem atende.
+
+Falta o tipo? Crie com `activity_types_create`, depois de perguntar quem atende, quanto dura e onde acontece. Para ajustar um que já existe, `activity_types_update`, com o ok da pessoa: a mudança vale na hora para todo agente que marca o tipo, inclusive os publicados. Leia os `warnings` das duas: quem está sem horário definido é oferecido a qualquer hora, até de madrugada, e quem não conectou o Google Agenda atende sem o link do Meet. Os dois se resolvem na tela, em **Calendário**.
 
 ```json
 [

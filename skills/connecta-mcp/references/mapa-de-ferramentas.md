@@ -62,14 +62,37 @@ O token da pessoa pode não ter todas. Se uma ferramenta daqui não aparecer na 
 | `crm_loss_reasons_list`, `crm_origins_list`, `crm_card_classifications_list` | Motivos de perda, origens e classificações do lead | |
 | `products_list` | Produtos do catálogo | Só produto já cadastrado entra no card |
 | `crm_cards_delete` | Excluir o card | **Alto.** Não tem volta |
-| `activities_list`, `activities_get`, `activities_types_list` | Tarefas e compromissos | Sem card nem contato, a lista pede um período de até 62 dias |
-| `activities_create`, `activities_update` | Criar, remarcar, concluir (`status: done`) | Tipo, responsável e início são obrigatórios. Também agenda uma automação para um contato: veja [abaixo](#agendar-uma-automação-pelo-crm) |
-| `activities_delete` | Excluir a atividade | **Alto.** Não tem volta |
+| `activities_list`, `activities_get`, `activities_types_list` | Tarefas e compromissos, e os tipos deles | Sem card nem contato, a lista pede um período de até 62 dias. O tipo que traz `booking` é agendável |
+| `activities_create`, `activities_update` | Criar, mudar o horário, concluir (`status: done`) | Tipo, responsável e início são obrigatórios. **Não conferem a agenda:** a atividade entra mesmo com a pessoa ocupada. Para uma reunião, veja [Marcar num horário livre](#marcar-num-horário-livre). Também agenda uma automação para um contato: veja [abaixo](#agendar-uma-automação-pelo-crm) |
+| `activities_delete` | Excluir a atividade | **Alto.** Não tem volta. A que tem evento no Google Agenda sai também de lá, e os convidados recebem o cancelamento por e-mail |
+| `bookings_availability` | Ver os horários livres de um tipo agendável | Só mostra, não reserva |
+| `bookings_create` | Marcar num horário livre, com o evento no Google Agenda, o link do Meet e o convite | Com cliente, ele recebe um convite por e-mail: confirme antes. Veja [Marcar num horário livre](#marcar-num-horário-livre) |
+| `activity_types_create`, `activity_types_update` | Criar e mudar um tipo de atividade, agendável ou não | Vale para a equipe toda e, na hora, para os agentes de IA que marcam o tipo: confirme quem atende, quanto dura e onde acontece. Excluir um tipo fica na tela |
 | `crm_stage_activities_list` | As atividades automáticas das etapas de um painel | Cada card que entra na etapa ganha uma atividade de cada uma |
 | `crm_stage_activities_create`, `crm_stage_activities_update` | Criar e mudar uma atividade automática da etapa | Valem para os cards que entrarem dali em diante. Com automação, veja [abaixo](#agendar-uma-automação-pelo-crm) |
 | `crm_stage_activities_delete` | Excluir uma atividade automática da etapa | **Alto.** Não tem volta. As atividades já criadas ficam |
 
 As ferramentas do CRM respondem `ERR_CRM_NOT_ENABLED` quando o CRM não está no plano.
+
+### Marcar num horário livre
+
+Para pôr uma reunião, uma visita ou uma ligação na agenda de alguém da equipe.
+
+1. **Ache o tipo** com `activities_types_list`. Serve o que traz `booking`: ali estão quanto dura, onde acontece, quem atende e o que perguntar ao cliente (`askFields`). Não há nenhum? Pergunte se é para criar um, com quem atende, quanto dura e onde acontece, e use `activity_types_create`.
+2. **Ache o cliente** com `contacts_list`. É uma reunião só da equipe? Pule este passo.
+3. **Veja os horários** com `bookings_availability` e o `typeId`. Escolha o dia em `from` e, se a pessoa pediu alguém, o `attendeeId`. Ofereça dois ou três pelo `label`, que já está no fuso da empresa.
+4. **Pergunte o que falta.** O que está em `askFields` e o cadastro do contato não tem vai em `answers`. Não invente um e-mail.
+5. **Confirme** o dia, a hora, quem atende e o cliente, e diga que ele vai receber um convite por e-mail.
+6. **Marque** com `bookings_create`: o `start` do horário escolhido, sem mudar nada nele, o `attendeeId` e, com cliente, o `contactId`.
+7. **Leia a resposta.** O link da reunião está em `meetingUrl`, e o e-mail convidado, em `booking.invited`. Conte à pessoa o que vier em `warnings`: se quem atende não conectou o Google Agenda, por exemplo, não há link nem convite.
+
+- **A reunião é com um cliente? Mande sempre o `contactId`.** Sem ele, ninguém é convidado, nem com um e-mail em `answers`, e o contato do card não entra sozinho.
+- **É interna? Mande uma `idempotency_key`.** Sem cliente, é ela que impede a repetição de marcar outra vez.
+- **O cliente lê o `notes`,** que vai na descrição do convite. Não escreva nada interno nele.
+- **O horário foi ocupado** (`ERR_CRM_BOOKING_SLOT_TAKEN`)? Consulte de novo e ofereça outro. Não escolha pela pessoa.
+- **Para mudar o horário,** consulte os livres antes, porque `activities_update` não confere a agenda. Os convidados são avisados por e-mail.
+- **Para desmarcar,** `activities_delete`, com a confirmação. O horário volta a aparecer livre em cerca de 1 minuto.
+- **Criou ou mudou um tipo?** Leia os `warnings`. Quem está sem horário definido aparece livre a qualquer hora, até de madrugada, e quem não conectou o Google Agenda atende sem o link. Os dois se resolvem na tela, em **Calendário**.
 
 ### Agendar uma automação pelo CRM
 

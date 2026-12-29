@@ -42,7 +42,7 @@ Os erros de qualquer ferramenta (permissão, limite por minuto, tempo esgotado) 
 | `tool_config_required`, `tool_config_invalid` | A ferramenta pede uma configuração, como o painel, ou a que está lá foi excluída | `tools.<chave>.config` |
 | `tool_inactive` | A automação ligada como ferramenta não está publicada | Publique a automação (skill connecta-automacoes) ou desligue |
 | `tool_plan_required` | A ferramenta pede o plano Essencial ou acima | Desligue. Mudar de plano é na tela |
-| `booking_missing`, `booking_unavailable`, `booking_no_attendees` | A agenda está ligada sem nenhum tipo, com um tipo que deixou de ser agendável, ou sem ninguém que atenda | `scheduling.bookings`, ou o tipo de atividade no CRM |
+| `booking_missing`, `booking_unavailable`, `booking_no_attendees` | A agenda está ligada sem nenhum tipo, com um tipo que deixou de ser agendável, ou sem ninguém que atenda | `scheduling.bookings`, no agente. Para o tipo voltar a ser agendável ou ter quem atenda, `activity_types_update` com o `booking` |
 | `opening_call_inputs` | A consulta ao abrir a conversa pede algo que só o agente saberia | `service.openingCalls`: só chamadas que tiram tudo do contato ou de valores fixos |
 | `mapping_field_required` | Um campo para preencher não foi escolhido ou foi excluído | `mappings` |
 | `objective_title_required`, `limit_title_required`, `limit_value_required` | Um objetivo sem nome, ou um limite reservado sem nome ou sem valor | `objectives` ou `reservedLimits` |

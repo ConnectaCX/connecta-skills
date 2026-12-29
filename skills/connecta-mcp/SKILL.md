@@ -1,6 +1,6 @@
 ---
 name: connecta-mcp
-description: "Boas práticas para operar o Connecta DESK pelo MCP: achar a ferramenta e os ids certos, paginar, confirmar antes de agir, lidar com erros e limites e proteger os dados dos clientes. Use sempre que a conversa envolver o Connecta DESK ou as ferramentas dele, mesmo que a pessoa não diga MCP: consultar ou responder conversas, transferir ou encerrar atendimentos, buscar ou editar contatos, mover cards do CRM, enviar modelos do WhatsApp, preparar campanhas, agendar mensagens, ver filas e indicadores, exportar relatórios, conectar o MCP, ou quando uma ferramenta der erro, faltar na lista ou pedir confirmação. Para montar, editar, testar ou publicar automações, use connecta-automacoes; para agentes de IA, use connecta-agentes-de-ia."
+description: "Boas práticas para operar o Connecta DESK pelo MCP: achar a ferramenta e os ids certos, paginar, confirmar antes de agir, lidar com erros e limites e proteger os dados dos clientes. Use sempre que a conversa envolver o Connecta DESK ou as ferramentas dele, mesmo que a pessoa não diga MCP: consultar ou responder conversas, transferir ou encerrar atendimentos, buscar ou editar contatos, mover cards do CRM, marcar uma reunião num horário livre, enviar modelos do WhatsApp, preparar campanhas, agendar mensagens, ver filas e indicadores, exportar relatórios, conectar o MCP, ou quando uma ferramenta der erro, faltar na lista ou pedir confirmação. Para montar, editar, testar ou publicar automações, use connecta-automacoes; para agentes de IA, use connecta-agentes-de-ia."
 license: Apache-2.0
 ---
 
@@ -43,6 +43,7 @@ As ferramentas trabalham com ids, e a pessoa fala em nomes. Traduza sempre por u
 | Qualificação (o motivo do encerramento) | `wrapups_list` com `search` |
 | Painel e etapa do CRM | `crm_boards_list` com `search`: as etapas vêm em `lists` |
 | Card do CRM | `crm_cards_list`, com o `boardId` do painel |
+| Tipo de atividade (reunião, visita, ligação) | `activities_types_list`. Os que trazem `booking` são agendáveis: dá para [marcar num horário livre](references/mapa-de-ferramentas.md#marcar-num-horário-livre) |
 | Automação | `automations_list_flows`, com `search`. As que uma atividade do CRM pode iniciar: `trigger: "crm-activity"` |
 | Campo personalizado | `custom_fields_list`, com `application` igual a `contact` ou `card` |
 | Modelo do WhatsApp | `channels_templates_list`, com a conexão em `id` e `status: APPROVED` |
@@ -65,6 +66,7 @@ Peça a confirmação com o conteúdo à vista: **o quê**, **para quem** (o nom
 - trocar o perfil de permissões de alguém;
 - publicar, testar com efeito real ou tirar do ar uma automação ou um agente de IA;
 - agendar uma automação numa atividade do CRM ou pôr uma numa etapa: ela fala com o cliente sozinha, depois;
+- marcar uma reunião com um cliente: ele recebe um convite por e-mail. Repita o dia, a hora, quem atende e o nome dele;
 - mudar vários registros de uma vez.
 
 **Confirme quando a escolha foi sua:** se você escreveu o texto, escolheu o destinatário entre vários ou escolheu a conexão, mostre antes de enviar. Se a pessoa já deu o texto exato e só há um destinatário possível, a ordem dela basta.
