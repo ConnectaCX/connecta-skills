@@ -130,9 +130,9 @@ O formato é `@[Nome](tipo:id)`. Todos os tipos, com a origem de cada id, vêm e
 | `tool` | Uma ferramenta da plataforma, pela chave | `@[Buscar produtos](tool:product.search)` |
 | `api` | Uma chamada da API da conta: o id da API, um hífen e a chave | `@[Consultar pedido](api:3-consultar_pedido)` |
 | `automation` | Uma automação ligada como ferramenta | `@[Cancelar pedido](automation:cm4b2t7q10011abcd)` |
-| `agent` | Um agente de tarefa ligado como ferramenta | `@[Resumir o caso](agent:51)` |
+| `agent` | Um agente de tarefa ligado como ferramenta, ou o agente de conversa para quem este passa a conversa | `@[Resumir o caso](agent:51)` |
 
-Citar não liga nada: a ferramenta, a base e a fila também precisam estar ligadas na configuração.
+Citar não liga nada: a ferramenta, a base, a fila e o agente que recebe a conversa também precisam estar na configuração.
 
 - **A mídia que não está citada não é enviada.** Diga quando mandar: "Quando a pessoa perguntar pela camiseta azul, envie `@[camiseta-azul](image:31)`". O repositório dela vai em `knowledge.imageRepositoryIds`, e a ferramenta `conversation.image.send` precisa estar ligada.
 - **Use só os tipos da lista.** Um tipo que não existe, como `media`, vira texto comum, e `ai_agents_check` avisa com `mention_type_unknown`.

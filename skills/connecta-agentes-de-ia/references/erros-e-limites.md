@@ -27,8 +27,9 @@ Os erros de qualquer ferramenta (permissão, limite por minuto, tempo esgotado) 
 | `connections_required` | O atendimento direto está ligado sem conexão | `channels.direct.connectionIds` |
 | `schedule_missing` | O horário de trabalho escolhido foi excluído | `channels.direct.workScheduleId` |
 | `channel_conflict` | Outro agente publicado já atende essa conexão e fila | Troque a conexão ou a fila, ou pause o outro com o ok da pessoa |
-| `conversation_entry_required` | Ninguém chama o agente: direto, automação e equipe estão desligados | `channels` |
+| `conversation_entry_required` | Ninguém chama o agente: direto, automação, equipe e outro agente estão desligados | `channels` |
 | `transfer_queue_required` | A fila padrão da transferência | `behaviors.transfer.queueId` |
+| `agent_transfer_empty` | Passar para outro agente está ligado, sem nenhum agente na lista | `behaviors.agentTransfer.agents` |
 | `limit_queue_required` | A fila do limite de respostas. É pedida mesmo com o limite em 0 | `service.limitQueueId` |
 | `balance_queue_required` | A fila para quando os créditos acabam | `behaviors.outOfBalance` |
 | `finish_wrapups_missing`, `wrapup_unavailable` | Ele encerra sem ter uma qualificação ativa, ou com uma que foi excluída | `wrapups`, dentro de `behaviors.finish`, que vai inteiro |
@@ -62,6 +63,9 @@ Vêm à parte, em `warnings`. Não impedem a publicação, mas quase todos viram
 | `instructions_tool_off`, `instructions_transfer_off`, `instructions_finish_off`, `instructions_followup_off` | O texto manda fazer algo que está desligado. O agente promete e não cumpre. Ligue ou tire do texto |
 | `transfer_queue_when_missing`, `wrapup_when_missing`, `booking_when_missing` | Há mais de uma opção sem dizer quando usar cada uma |
 | `instructions_queue_not_listed` | O texto cita uma fila que não está na lista |
+| `agent_transfer_unavailable`, `agent_transfer_missing` | O agente da lista não recebe agora (sem publicar, pausado ou com `channels.viaAgent` desligado), ou foi excluído. A conversa não vai para ele |
+| `agent_transfer_when_missing` | Um agente da lista está sem o `when`, e o texto não o cita: não está dito quando passar |
+| `mention_agent_conversation` | Um agente de tarefa cita um agente de conversa. Ele não tem conversa para passar: tire do texto |
 | `mention_missing` e os `mention_..._off` | Uma citação aponta para algo que não existe mais ou está desligado |
 | `mention_type_unknown` | A citação usa um tipo que não existe, e o agente a lê como texto comum. Os tipos estão em [instrucoes.md](instrucoes.md#citações) |
 | `mention_image_missing`, `mention_image_unlinked`, `mention_image_failed` | A mídia citada saiu do repositório, é de um repositório que não está ligado no agente, ou não passou na conferência. O agente não a envia |
@@ -101,7 +105,7 @@ Vêm à parte, em `warnings`. Não impedem a publicação, mas quase todos viram
 | `ERR_AI_AGENT_RESUME_HAS_ISSUES` | A versão que estava no ar ficou com pendência enquanto ele estava pausado, como uma fila excluída. Corrija no rascunho e publique |
 | `ERR_AI_CHANNEL_CONFLICT` | Outro agente assumiu a conexão enquanto este estava pausado. Pergunte qual dos dois deve atender |
 | `ERR_AI_AGENT_HAS_LIVE_SESSIONS` | Há conversas em andamento. Diga quantas (`error.details.liveSessions`) e só mande `handOverLiveSessions: true` com o ok |
-| `ERR_AI_AGENT_IN_USE` | Uma automação ou outro agente usa este. Diga quais (`error.details.agents` e `error.details.automations`; sem a lista das automações, a contagem em `error.details.automationsCount`) e tire o agente de lá antes de excluir |
+| `ERR_AI_AGENT_IN_USE` | Uma automação ou outro agente usa este, como ferramenta ou para passar a conversa. Diga quais (`error.details.agents` e `error.details.automations`; sem a lista das automações, a contagem em `error.details.automationsCount`) e tire o agente de lá antes de excluir |
 | `ERR_AI_NOTHING_TO_DISCARD` | O rascunho já é igual ao que está no ar |
 
 ## Erros das bases de conhecimento
@@ -202,7 +206,7 @@ O que o Connecta DESK aceita por empresa. Passou, a resposta é `ERR_AI_RATE_LIM
 | Mudanças numa chamada de `ai_agents_update` | 50 |
 | Mensagem fixa (saudação, transferência, despedida) | 1.000 caracteres |
 | Objetivos, follow-ups e gatilhos | 5 de cada |
-| Outras filas e agendamentos | 10 de cada |
+| Outras filas, agentes que recebem a conversa e agendamentos | 10 de cada |
 | Qualificações para encerrar | 20 |
 | Consultas ao abrir a conversa | 3 |
 | Fontes por base | 50. Texto de até 100.000 caracteres, arquivo de até 50 MB, site de até 50 páginas |

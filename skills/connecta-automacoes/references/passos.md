@@ -207,10 +207,13 @@ Marque cada caminho com uma tag, para dar para comparar depois.
 - `context` (até 1.000 caracteres) e `data` evitam que o agente pergunte de novo o que o contato já disse.
 - **Sempre ligue o `onError`** para uma fila: se o agente não puder assumir, alguém assume.
 - Numa automação que começou por webhook ou agenda, mande antes uma mensagem ou espere uma resposta: o agente precisa de uma conversa.
+- **Numa automação chamada por um agente** (`ai-agent-call`), ele troca o agente da conversa: quem chamou sai, e o novo responde em seguida, com o `context` e o `data`, sem a saudação fixa. Vale também na automação que recebeu o contato dela por Enviar para outra automação. No `onError`, prefira Responder ao agente com `status: "error"`: quem chamou continua na conversa.
+- Nas outras automações, a conversa que já está com outro agente não passa: sai pelo `onError`.
+- Sem mensagem nova do contato, a conversa troca de agente até 3 vezes seguidas. Depois disso, sai pelo `onError`.
 
 **Executar agente de IA** (`Connecta DESK AI Run`): roda um agente de tarefa e espera o resultado, em `{{agentRun.<campo>}}`. Pode levar minutos: não deixe o contato esperando em silêncio.
 
-**Responder ao agente** (`Connecta DESK Reply To Agent`): fecha a automação chamada por um agente. Todo caminho termina nele, inclusive os de falha:
+**Responder ao agente** (`Connecta DESK Reply To Agent`): fecha a automação chamada por um agente. Todo caminho termina nele, inclusive os de falha. Só o que passou a conversa para outro agente não precisa, porque quem chamou já saiu:
 
 ```json
 { "id": "resposta_erro", "type": "Connecta DESK Reply To Agent", "options": { "status": "error", "message": "Não consegui consultar o pedido. Confirme o número com a pessoa ou passe para a equipe." } }

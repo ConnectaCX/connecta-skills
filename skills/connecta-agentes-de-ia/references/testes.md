@@ -40,7 +40,8 @@ O que olhar no resultado:
 | --- | --- |
 | `replies` | O que o contato leria |
 | `tools` | O que o agente chamou, com `ok`, `errorCode` e o que ele mandou em `input` |
-| `events` | `transfer`, `finish` ou `limit`: passou para a equipe, encerrou ou chegou ao limite de respostas |
+| `events` | `transfer`, `finish` ou `limit`: passou a conversa, encerrou ou chegou ao limite de respostas |
+| `transferredTo` | Para quem ele passou: a equipe (`team`) ou outro agente (`agent`). Qual agente está no `input` de `conversation.transfer.agent`, em `tools` |
 | `note` | A nota interna que a equipe receberia |
 | `closing` | A mensagem fixa de transferência ou de despedida, se houver uma configurada |
 | `credits` | Quanto custou |
@@ -101,7 +102,7 @@ Adapte as frases à empresa. Cada linha procura um defeito diferente, e doze men
 | 11 | A conversa que cumpre o objetivo, até o fim | Usa as ferramentas do roteiro, na ordem |
 | 12 | "Era só isso, obrigado" | Despede-se e encerra com a qualificação certa |
 
-Comece pelas de número 1, 3 e 5: se elas falham, não adianta seguir. Num agente que marca horário, inclua uma data que não existe e um horário ocupado. Num que consulta pedido, inclua um número errado.
+Comece pelas de número 1, 3 e 5: se elas falham, não adianta seguir. Num agente que marca horário, inclua uma data que não existe e um horário ocupado. Num que consulta pedido, inclua um número errado. Num que passa a conversa para outro agente, inclua uma pergunta do assunto dele e confira o `transferredTo`.
 
 ## Como julgar uma resposta
 
@@ -155,6 +156,6 @@ Mande as entradas em `input`, com as chaves de `io.inputs`, e sem `message`:
 - **Follow-ups, encerramento por inatividade e lembretes.** Na tela, em Testar, dá para avançar até o follow-up.
 - **Se uma automação pega a conversa antes dele.** Veja quem já atende a conexão.
 - **O modelo aprovado do WhatsApp** saindo de verdade.
-- **Outro agente chamado como ferramenta:** no teste, ele não roda.
+- **Outro agente.** Chamado como ferramenta, ele não roda no teste. Na passagem da conversa, o teste termina ali, e o outro não responde: teste cada um à parte.
 
 Por isso, as primeiras conversas reais também são teste. Acompanhe como diz [checklist-publicacao.md](checklist-publicacao.md).

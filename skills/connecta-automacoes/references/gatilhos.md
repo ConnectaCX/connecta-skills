@@ -187,7 +187,7 @@ A tarefa fica concluída quando a automação começa. Para marcar pelo MCP, `ac
 
 Escreva em `mcpDescription` o que ela faz e quando usar: é o que um assistente lê para decidir. Os dados chegam em `{{object.inputs.pedido}}`. O nome do contato não vem: se precisar dele, peça como entrada.
 
-**Chamado por agente de IA** (`ai-agent-call`). O agente chama a automação como uma ferramenta e espera a resposta. Declare o que entra (`aiInputs`), o que sai (`aiOutputs`), o risco (`aiRisk`) e o tempo (`aiTimeoutSec`), e termine **todo** caminho em Responder ao agente. A receita [consultar-pedido.json](../assets/receitas/consultar-pedido.json) mostra completo.
+**Chamado por agente de IA** (`ai-agent-call`). O agente chama a automação como uma ferramenta e espera a resposta. Declare o que entra (`aiInputs`), o que sai (`aiOutputs`), o risco (`aiRisk`) e o tempo (`aiTimeoutSec`), e termine **todo** caminho em Responder ao agente (só o que passa a conversa para outro agente, com Transferir para agente de IA, não precisa). A receita [consultar-pedido.json](../assets/receitas/consultar-pedido.json) mostra completo.
 
 **Outra automação** (`automation-event`). Recebe o JSON que o passo Enviar para outra automação mandou, em `{{object.<campo>}}`. Publique primeiro esta e depois a que chama. Serve para dividir um fluxo que passou de uns 40 passos.
 
