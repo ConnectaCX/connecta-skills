@@ -142,6 +142,7 @@ Ligue **só o que o roteiro usa**: cada ferramenta a mais é uma chance de o age
 1. `ai_agents_check` traz o que falta. Em `issues` vem o que impede a publicação; em `warnings`, os avisos, que quase sempre vale corrigir. Leia os dois.
 2. `ai_agents_test` manda uma mensagem como se fosse o contato, e `ai_agents_test_get` traz a resposta em alguns segundos. Não fala com nenhum cliente, mas **gasta créditos**: combine com a pessoa quantas mensagens vai mandar.
 3. Teste de propósito o que costuma dar errado: a pergunta que não está na base, o pedido de desconto, "quero falar com uma pessoa", a mensagem irritada, o assunto de outra área.
+4. Para ver uma automação do agente funcionar de verdade, o teste aceita um contato (`contactId`). Aí a mensagem dela chega a ele, e o que ela muda não tem volta: só com o ok da pessoa, e de preferência com o contato dela mesma. Leia antes [testes.md](references/testes.md#com-um-contato-de-verdade).
 
 O roteiro de teste e como julgar as respostas estão em [testes.md](references/testes.md).
 

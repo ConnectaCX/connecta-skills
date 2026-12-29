@@ -144,7 +144,10 @@ Uma mídia que termina em `failed` não é enviada. Diga à pessoa qual foi e o 
 | `ERR_AI_SESSION_CLOSED` | Aquela conversa de teste terminou. Mande sem `sessionId` |
 | `ERR_AI_SESSION_NOT_FOUND`, `ERR_AI_TEST_NOT_FOUND` | O teste é de outra conexão do MCP, ou não existe. Comece outro |
 | `ERR_AI_TEST_MESSAGE_INVALID` | Passou de 2.000 caracteres, ou é um agente de tarefa, que usa `input` |
-| `ERR_AI_RUN_INPUT_INVALID` | Uma entrada falta, está no formato errado ou aponta para um registro que não existe. `error.details.fields` diz qual |
+| `ERR_AI_RUN_INPUT_INVALID` | Uma entrada falta, está no formato errado ou aponta para um registro que não existe. `error.details.fields` diz qual. Com `other_contact`, o registro é de outra pessoa, e não do contato do teste |
+| `ERR_AI_TEST_CONTACT_INVALID` | O `contactId` só vale ao abrir o teste, com `toolsMode: "real"`, e o `confirmDestructive`, só junto com ele. `error.details.field` diz qual corrigir |
+| `ERR_API_NOT_FOUND` | O contato do teste não existe nesta empresa. Confira com `contacts_list` |
+| `ERR_API_FORBIDDEN_SCOPE` | O teste com um contato pede no token a leitura de contatos e a ferramenta `automations_start_flow`. Quem administra Integrações inclui |
 | `ERR_AI_RATE_LIMITED` | Espere os segundos de `retryAfter` |
 
 ## Erros das APIs da conta
