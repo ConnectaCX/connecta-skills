@@ -31,6 +31,7 @@ Publicar põe o agente para falar com clientes de verdade. Passe por esta lista,
 
 - [ ] "Quero falar com uma pessoa" transfere na hora, e o teste mostrou isso.
 - [ ] Cada fila tem um `when` concreto, e há alguém nela para atender.
+- [ ] Se ele passa a conversa para outro agente, o outro está publicado e recebe agora, e está claro qual assunto é de cada um.
 - [ ] A fila do limite de respostas e a de quando os créditos acabam existem e têm gente.
 - [ ] As qualificações para encerrar dizem quando usar cada uma.
 
@@ -74,7 +75,7 @@ Quando a empresa nunca usou um agente, sugira um começo menor e deixe a pessoa 
 | Quando | O que ver |
 | --- | --- |
 | Primeira hora | `ai_agents_sessions_list` com `failed: true`. Leia inteiras as duas primeiras conversas, com `messages_list` |
-| Primeiro dia | Quantas foram resolvidas e quantas transferidas (`outcome`). Leia três transferidas: dava para ele resolver? |
+| Primeiro dia | Quantas foram resolvidas e quantas transferidas (`outcome`), para a equipe ou para outro agente (`transferredTo`). Leia três transferidas: dava para ele resolver? |
 | Primeira semana | As perguntas que ele não soube responder viram fonte na base. O consumo de créditos bate com a estimativa? |
 
 Ao mostrar conversas reais, resuma sem telefone, e-mail nem documento.

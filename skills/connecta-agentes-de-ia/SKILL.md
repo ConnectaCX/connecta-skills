@@ -24,6 +24,7 @@ Nesta skill, "a pessoa" é quem conversa com você, e "o contato" é o cliente d
 | Responder perguntas variadas, entender texto livre, conduzir uma conversa | **Agente de conversa** |
 | Caminho fixo: menu, triagem por botão, horário, encaminhamento | **Automação** (skill connecta-automacoes) |
 | Menu ou regra primeiro, conversa depois | **Automação que transfere para o agente** |
+| Assuntos bem diferentes, cada um com as suas regras e bases | **Um agente para cada assunto**, e um passa a conversa para o outro |
 | Trabalho sem conversa: resumir, classificar, preencher o card | **Agente de tarefa** |
 | Consultar um sistema durante a conversa | **API da conta** ligada ao agente. Se a consulta tem vários passos e regras, uma automação chamada pelo agente |
 
@@ -135,6 +136,7 @@ Ligue **só o que o roteiro usa**: cada ferramenta a mais é uma chance de o age
 - As chaves vêm de `ai_agents_catalog` com `part: "tools"`. Algumas pedem configuração, como o painel e a etapa de criar o card: os campos também vêm de lá, e sem os obrigatórios o agente não publica.
 - **Consultar um sistema da empresa:** cadastre uma API da conta e ligue a chamada. Veja [apis-da-conta.md](references/apis-da-conta.md).
 - **Uma automação como ferramenta:** ela precisa do gatilho Chamado por agente de IA e estar publicada. Liga em `tools.automation.<id>.enabled`.
+- **Passar a conversa para outro agente de conversa** não fica em `tools`: liga em `behaviors.agentTransfer`, com quem recebe e quando. Veja [caminhos.md](references/caminhos.md#passar-para-outro-agente).
 - O que apaga dados pede `confirmDestructive: true`, só depois do ok da pessoa. As ferramentas da plataforma que excluem só ligam na tela.
 
 ### 7. Conferir e testar
@@ -142,6 +144,7 @@ Ligue **só o que o roteiro usa**: cada ferramenta a mais é uma chance de o age
 1. `ai_agents_check` traz o que falta. Em `issues` vem o que impede a publicação; em `warnings`, os avisos, que quase sempre vale corrigir. Leia os dois.
 2. `ai_agents_test` manda uma mensagem como se fosse o contato, e `ai_agents_test_get` traz a resposta em alguns segundos. Não fala com nenhum cliente, mas **gasta créditos**: combine com a pessoa quantas mensagens vai mandar.
 3. Teste de propósito o que costuma dar errado: a pergunta que não está na base, o pedido de desconto, "quero falar com uma pessoa", a mensagem irritada, o assunto de outra área.
+4. Para ver uma automação do agente funcionar de verdade, o teste aceita um contato (`contactId`). Aí a mensagem dela chega a ele, e o que ela muda não tem volta: só com o ok da pessoa, e de preferência com o contato dela mesma. Leia antes [testes.md](references/testes.md#com-um-contato-de-verdade).
 
 O roteiro de teste e como julgar as respostas estão em [testes.md](references/testes.md).
 

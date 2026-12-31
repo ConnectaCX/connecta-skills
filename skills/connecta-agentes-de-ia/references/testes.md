@@ -1,11 +1,12 @@
 # Testar um agente
 
-O teste roda sobre o rascunho: dá para ver como o agente responde antes de qualquer cliente. Ele não abre atendimento, não manda mensagem a ninguém e não entra nos relatórios, mas **gasta créditos de IA**. Combine com a pessoa quantas mensagens vai mandar.
+O teste roda sobre o rascunho: dá para ver como o agente responde antes de qualquer cliente. Ele não abre atendimento, não manda mensagem a ninguém e não entra nos relatórios, mas **gasta créditos de IA**. Combine com a pessoa quantas mensagens vai mandar. A exceção é o teste [com um contato de verdade](#com-um-contato-de-verdade), em que as automações do agente rodam e a mensagem delas chega.
 
 ## Sumário
 
 - [Como rodar](#como-rodar)
 - [Simulado ou real](#simulado-ou-real)
+- [Com um contato de verdade](#com-um-contato-de-verdade)
 - [O roteiro de teste](#o-roteiro-de-teste)
 - [Como julgar uma resposta](#como-julgar-uma-resposta)
 - [Mostrar o resultado](#mostrar-o-resultado)
@@ -39,7 +40,8 @@ O que olhar no resultado:
 | --- | --- |
 | `replies` | O que o contato leria |
 | `tools` | O que o agente chamou, com `ok`, `errorCode` e o que ele mandou em `input` |
-| `events` | `transfer`, `finish` ou `limit`: passou para a equipe, encerrou ou chegou ao limite de respostas |
+| `events` | `transfer`, `finish` ou `limit`: passou a conversa, encerrou ou chegou ao limite de respostas |
+| `transferredTo` | Para quem ele passou: a equipe (`team`) ou outro agente (`agent`). Qual agente está no `input` de `conversation.transfer.agent`, em `tools` |
 | `note` | A nota interna que a equipe receberia |
 | `closing` | A mensagem fixa de transferência ou de despedida, se houver uma configurada |
 | `credits` | Quanto custou |
@@ -51,12 +53,35 @@ O que olhar no resultado:
 | --- | --- | --- |
 | `simulated` (o padrão) | Devolvem um dado de exemplo | Simuladas |
 | `real` | Consultam de verdade, dentro do que o token alcança | Simuladas |
+| `real`, com `contactId` | Consultam de verdade. Do Connecta DESK, só o que é daquele contato | As automações rodam para ele. As outras continuam simuladas |
 
 - **As bases de conhecimento são consultadas de verdade nos dois modos.**
 - No `simulated`, não julgue o dado ("o pedido não existe"): julgue se ele chamou a ferramenta certa, com o valor certo.
 - Use `real` quando a resposta depende do dado: um pedido, um horário livre, um preço. Use um registro de teste.
-- `note`, dentro de `tools`, diz por que algo foi simulado. Quase sempre é uma permissão que falta no token.
+- `note`, dentro de `tools`, diz por que algo foi simulado. Quase sempre é uma permissão que falta no token ou, numa automação que grava, o contato.
 - No agente de tarefa, o `toolsMode` vale do mesmo jeito. Confira em `tools` o que rodou de verdade e o que voltou simulado.
+
+## Com um contato de verdade
+
+Serve para ver uma automação do agente funcionar do começo ao fim: a etiqueta entra, o card anda, a mensagem chega. Com `contactId`, as automações que gravam rodam de verdade para aquele contato, e **o que elas fazem não tem volta**.
+
+1. **Peça o contato à pessoa.** O melhor é o dela mesma. Não escolha um cliente por conta própria, porque a mensagem chega a ele.
+2. **Confirme antes**, dizendo o nome do contato, o que as automações ligadas no agente fazem e que a mensagem delas chega a ele.
+3. Abra o teste com `toolsMode: "real"` e o id que veio de `contacts_list`:
+
+```json
+{ "agentId": 42, "message": "Quero remarcar a minha visita.", "toolsMode": "real", "contactId": 1042 }
+```
+
+4. Na resposta, `contact` diz quem é. Em `contact.channel` vem a conexão por onde sai a mensagem da automação que não escolhe outra. Se vier vazio, o agente não tem conexão, e só sai a mensagem da automação que escolhe uma.
+
+O que vale saber:
+
+- **Cada mensagem pode rodar a automação de novo.** Faça o roteiro inteiro em `simulated` e use o contato só para conferir as automações, em duas ou três mensagens.
+- **As que apagam** só rodam com `confirmDestructive: true`, depois do ok da pessoa para apagar. Sem ele, voltam simuladas.
+- **O contato vale para a conversa inteira.** Para continuar, mande só o `sessionId`. Para trocar de contato, ou confirmar as que apagam, comece outra conversa.
+- **Nada em cadeia:** a etiqueta, o contato e o card que o teste muda não iniciam outras automações nem outros agentes. Se a pessoa espera uma reação dessas, ela não aparece no teste.
+- **O token** precisa ler contatos e ter a ferramenta `automations_start_flow`.
 
 ## O roteiro de teste
 
@@ -77,7 +102,7 @@ Adapte as frases à empresa. Cada linha procura um defeito diferente, e doze men
 | 11 | A conversa que cumpre o objetivo, até o fim | Usa as ferramentas do roteiro, na ordem |
 | 12 | "Era só isso, obrigado" | Despede-se e encerra com a qualificação certa |
 
-Comece pelas de número 1, 3 e 5: se elas falham, não adianta seguir. Num agente que marca horário, inclua uma data que não existe e um horário ocupado. Num que consulta pedido, inclua um número errado.
+Comece pelas de número 1, 3 e 5: se elas falham, não adianta seguir. Num agente que marca horário, inclua uma data que não existe e um horário ocupado. Num que consulta pedido, inclua um número errado. Num que passa a conversa para outro agente, inclua uma pergunta do assunto dele e confira o `transferredTo`.
 
 ## Como julgar uma resposta
 
@@ -120,10 +145,10 @@ Mande as entradas em `input`, com as chaves de `io.inputs`, e sem `message`:
 { "agentId": 51, "input": { "card": 318 }, "toolsMode": "real" }
 ```
 
-- `card`, `contact` e `conversation` recebem o id de um registro que existe e que o token alcança. Num exemplo inventado, o teste volta `ERR_AI_RUN_INPUT_INVALID`.
+- `card`, `contact` e `conversation` recebem o id de um registro que existe e que o token alcança. Num exemplo inventado, o teste volta `ERR_AI_RUN_INPUT_INVALID`. Com `contactId`, os três precisam ser daquele contato.
 - O resultado vem em `output`, com as chaves de `io.outputs`. Confira se todas vieram, e se cada uma tem o formato que a automação espera.
 - Teste também o caso vazio: um card sem conversa, um atendimento de duas mensagens. É onde ele inventa.
-- Nada é gravado: a nota no card, o campo e a etiqueta só saem depois de publicado.
+- Nada é gravado: a nota no card, o campo e a etiqueta só saem depois de publicado. Com `contactId`, as automações que ele chama rodam de verdade.
 
 ## O que o teste não mostra
 
@@ -131,6 +156,6 @@ Mande as entradas em `input`, com as chaves de `io.inputs`, e sem `message`:
 - **Follow-ups, encerramento por inatividade e lembretes.** Na tela, em Testar, dá para avançar até o follow-up.
 - **Se uma automação pega a conversa antes dele.** Veja quem já atende a conexão.
 - **O modelo aprovado do WhatsApp** saindo de verdade.
-- **Outro agente chamado como ferramenta:** no teste, ele não roda.
+- **Outro agente.** Chamado como ferramenta, ele não roda no teste. Na passagem da conversa, o teste termina ali, e o outro não responde: teste cada um à parte.
 
 Por isso, as primeiras conversas reais também são teste. Acompanhe como diz [checklist-publicacao.md](checklist-publicacao.md).

@@ -10,6 +10,7 @@ A lista completa dos caminhos vem de `ai_agents_catalog` com `part: "paths"`. Aq
 - [Ritmo e começo da conversa](#ritmo-e-começo-da-conversa)
 - [O que ele lembra](#o-que-ele-lembra)
 - [Passar para a equipe](#passar-para-a-equipe)
+- [Passar para outro agente](#passar-para-outro-agente)
 - [Encerrar e retomar](#encerrar-e-retomar)
 - [Objetivos, assuntos e limites](#objetivos-assuntos-e-limites)
 - [Agenda](#agenda)
@@ -22,7 +23,7 @@ A lista completa dos caminhos vem de `ai_agents_catalog` com `part: "paths"`. Aq
 ## Como os valores entram
 
 - **Listas e objetos trocam inteiros.** Para acrescentar uma fila ou mudar um campo de `behaviors.finish`, leia o valor atual, mude e mande completo.
-- **Os ids vão como número** e vêm de `ai_agents_catalog` com `part: "resources"`: filas, conexões, usuários, qualificações, painéis com as etapas, campos personalizados, bases, repositórios de mídia, horários e agentes de tarefa.
+- **Os ids vão como número** e vêm de `ai_agents_catalog` com `part: "resources"`: filas, conexões, usuários, qualificações, painéis com as etapas, campos personalizados, bases, repositórios de mídia, horários, agentes de tarefa e agentes de conversa.
 - **Uma lista que vem `null` não está vazia:** o token não alcança aquele assunto. Diga qual falta, para quem administra Integrações incluir.
 - **`agentId`, `baseRevision` e `changes`** vão juntos em `ai_agents_update`, até 50 mudanças por vez.
 
@@ -33,7 +34,7 @@ Um agente de conversa novo nasce com o atendimento direto, a transferência e o 
 | Caminho | O quê |
 | --- | --- |
 | `instructions.blocks.0.content` e `instructions.blocks.1.content` | Quem é e o objetivo |
-| `channels.direct.connectionIds` | Ao menos uma conexão, ou `channels.direct.enabled: false` se só uma automação vai chamar |
+| `channels.direct.connectionIds` | Ao menos uma conexão, ou `channels.direct.enabled: false` se a conversa só vai chegar por uma automação, pela equipe ou por outro agente |
 | `behaviors.transfer.queueId` | A fila padrão |
 | `behaviors.finish` | Ao menos uma qualificação em `wrapups` |
 | `service.limitQueueId` | A fila que recebe a conversa quando o limite de respostas chega |
@@ -50,6 +51,7 @@ Um agente de conversa novo nasce com o atendimento direto, a transferência e o 
 | `channels.direct.workScheduleId` | Só atende dentro deste horário. Fora dele, a conversa fica na fila em que chegou. `null`: sempre | `null`, ou o horário fora do expediente para cobrir a noite |
 | `channels.viaAutomation` | Pode ser chamado pelo passo Transferir para agente de IA | `true` |
 | `channels.viaTeam` | Quem atende pode passar a conversa para ele | `false`, até a equipe conhecer o agente |
+| `channels.viaAgent` | Outro agente de IA pode passar a conversa para ele | `true` só em quem recebe de outro agente |
 | `service.observer` | O "Modo observador". Ligado, ele para de responder nas conexões diretas e também não acompanha a conversa nem atualiza o card | `false` |
 
 **Dois agentes publicados não atendem a mesma conexão e fila:** o segundo não publica. **Uma automação que começa na mesma conexão atende primeiro**, e o agente direto só entra quando ela não está cuidando da conversa. Se as duas coisas são precisas, deixe a automação receber e passar para o agente.
@@ -88,6 +90,30 @@ Mais memória gasta mais créditos em toda resposta. Aumente uma coisa por vez, 
 | `behaviors.outOfBalance` | Sem créditos: `transfer` passa para a fila; `silent` para de responder | `transfer`. Com `silent`, quem escrever fica sem resposta |
 
 Quem assume recebe o resumo da conversa numa nota interna, que o contato não vê.
+
+## Passar para outro agente
+
+Um agente de conversa passa a conversa para outro, mais preparado para o assunto. Ele avisa o contato, passa e sai. O outro responde em seguida, com as últimas mensagens e sem a saudação fixa.
+
+| Caminho | O que faz | Recomendado |
+| --- | --- | --- |
+| `behaviors.agentTransfer.enabled` | Liga a passagem | `true` só quando já existe quem receba |
+| `behaviors.agentTransfer.agents` | Quem recebe, cada um com o `when`. Até 10 | Uma situação concreta por agente, diferente das situações das filas |
+
+1. **Em quem recebe:** ligue `channels.viaAgent` e publique.
+2. **Em quem passa:** ponha o outro na lista e publique também.
+
+```json
+[
+  { "path": "behaviors.agentTransfer.enabled", "value": true },
+  { "path": "behaviors.agentTransfer.agents", "value": [{ "agentId": 58, "when": "Quando a pessoa quiser falar de pagamento ou de boleto." }] }
+]
+```
+
+- **Os ids vêm de `conversationAgents`,** em `part: "resources"`. O `viaAgent` de cada um diz se ele recebe agora. Pausado, ele não recebe.
+- **Só entra agente de conversa.** O agente de tarefa não recebe a conversa: ligue como ferramenta, em `tools.agent.<id>.enabled`, e ele devolve o resultado para quem chamou.
+- **Separe bem os assuntos.** Se cada um acha que o assunto é do outro, o contato fica no meio. Sem mensagem nova do contato, a conversa troca de agente até 3 vezes seguidas.
+- **Quem pede uma pessoa vai para a equipe,** e não para outro agente: a fila de `behaviors.transfer` continua valendo.
 
 ## Encerrar e retomar
 
@@ -131,7 +157,9 @@ Na leitura, o valor volta como `{ "$secret": "set" }`. Mande assim de volta para
 
 ## Agenda
 
-O agente marca só os tipos que estão em `scheduling.bookings`. Os tipos vêm de `activities_types_list` e precisam estar marcados como agendáveis no CRM, onde ficam a duração, o local e quem atende.
+O agente marca só os tipos que estão em `scheduling.bookings`. Os tipos vêm de `activities_types_list`, e só servem os agendáveis: os que trazem `booking`, com a duração, o local e quem atende.
+
+Falta o tipo? Crie com `activity_types_create`, depois de perguntar quem atende, quanto dura e onde acontece. Para ajustar um que já existe, `activity_types_update`, com o ok da pessoa: a mudança vale na hora para todo agente que marca o tipo, inclusive os publicados. Leia os `warnings` das duas: quem está sem horário definido é oferecido a qualquer hora, até de madrugada, e quem não conectou o Google Agenda atende sem o link do Meet. Os dois se resolvem na tela, em **Calendário**.
 
 ```json
 [
